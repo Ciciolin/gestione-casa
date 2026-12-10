@@ -242,6 +242,10 @@ label select.catsel+input{margin-top:6px}
 .docfilters input{flex:1;min-width:200px}
 .linkbtn{background:none;border:0;color:var(--accent);text-decoration:underline;cursor:pointer;padding:0;font:inherit}
 @media (max-width:640px){.doctab .c-hide{display:none}}
+.autoline{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:6px;font-size:13px;color:var(--muted)}
+.autoline.ok{color:var(--in)}
+.autoline.warn{color:var(--warn)}
+.autoline .btn{padding:3px 10px;font-size:12.5px}
 </style>
 </head>
 <body>
@@ -250,6 +254,7 @@ label select.catsel+input{margin-top:6px}
     <div>
       <h1>Gestione Chioggia</h1>
       <p class="sub">Entrate e uscite della casa di Chioggia, voce per voce. Versione online: i dati restano solo nel browser di questo dispositivo.</p>
+      <div class="autoline" id="autoLine" hidden></div>
     </div>
     <div class="tools">
       <div class="seg" id="perSeg" role="group" aria-label="Anno"></div>
@@ -266,6 +271,7 @@ label select.catsel+input{margin-top:6px}
           <button type="button" data-act="forecast">Previsione spese mese per mese</button>
           <hr>
           <button type="button" data-act="backup">Salva backup (.json)</button>
+          <button type="button" data-act="auto">Backup automatico…</button>
           <button type="button" data-act="restore">Ripristina da backup…</button>
           <button type="button" data-act="backups">Backup precedenti…</button>
           <hr>
@@ -452,6 +458,21 @@ label select.catsel+input{margin-top:6px}
     <p class="help" id="docInfo"></p>
     <div class="prevbox" style="max-height:62vh"><table class="doctab"><thead><tr><th>Data</th><th>Movimento</th><th class="num c-hide">Importo</th><th>Documento</th><th></th></tr></thead><tbody id="docBody"></tbody></table></div>
     <div class="formbar"><span class="help">Per allegare un documento apri il movimento e premi <em>+ Allega documento…</em></span><div class="r"><button class="btn primary" id="docClose" type="button">Chiudi</button></div></div>
+  </div>
+</dialog>
+
+<dialog id="autoDlg">
+  <div class="dbody">
+    <h2>Backup automatico</h2>
+    <p class="help">Quando è attivo, il programma salva da solo una copia di tutti i dati (movimenti, spese ricorrenti e documenti allegati) nella cartella che scegli, per esempio una cartella “Backup Chioggia” dentro Google Drive. La copia viene fatta circa un minuto dopo ogni modifica e quando passi a un'altra finestra.</p>
+    <label class="chk"><input type="checkbox" id="autoOn"> Fai il backup automatico</label>
+    <div class="bkdir" id="autoDirBox"></div>
+    <p class="help" id="autoInfo"></p>
+    <div class="msg" id="autoMsg"></div>
+    <div class="formbar">
+      <button class="btn" id="autoNow" type="button">Fai subito un backup</button>
+      <div class="r"><button class="btn primary" id="autoClose" type="button">Chiudi</button></div>
+    </div>
   </div>
 </dialog>
 
@@ -642,6 +663,15 @@ label select.catsel+input{margin-top:6px}
       <li><strong>Backup.</strong> Il backup .json contiene anche i documenti, quindi diventa più grande (circa un terzo in più della dimensione dei file allegati). <em>Ripristina da backup</em> rimette movimenti e documenti. Un backup fatto prima di questa versione non contiene documenti: ripristinandolo, i documenti attuali vengono mantenuti.</li>
       <li><strong>Esporta in Excel</strong> riporta in una colonna i nomi dei documenti allegati.</li>
     </ul>
+    <h3>Backup automatico</h3>
+    <ul>
+      <li><strong>Attivarlo.</strong> Menu → <em>Backup automatico…</em>, spunta <em>Fai il backup automatico</em> e scegli la cartella di destinazione, per esempio una cartella “Backup Chioggia” dentro Google Drive (nel Finder: <em>Google Drive → Il mio Drive</em>). Usa una cartella diversa per ogni programma.</li>
+      <li><strong>Quando salva.</strong> Circa un minuto dopo ogni modifica (movimenti, spese ricorrenti, documenti) e quando passi a un'altra finestra. La copia contiene tutto, documenti compresi, come <em>Salva backup</em>.</li>
+      <li><strong>Quali file.</strong> Un file per ogni giorno, <code>chioggia-backup-automatico-AAAA-MM-GG.json</code>, aggiornato durante la giornata. Quelli più vecchi di 30 giorni vengono cancellati da soli; i backup fatti a mano non vengono mai toccati. Se il registro è vuoto (per esempio dopo <em>Cancella tutti i dati</em>) non viene salvato nulla, così non si perde l'ultimo backup buono.</li>
+      <li><strong>Sotto il titolo</strong> una riga dice se il backup automatico è attivo e quando è stato fatto l'ultimo. Se il browser chiede di nuovo il permesso per la cartella compare <em>Riattiva</em>: premilo e conferma. Quando Chrome chiede il permesso, scegli <em>Consenti a ogni visita</em>, così non lo chiede più.</li>
+      <li><strong>Ripristinare.</strong> Menu → <em>Ripristina da backup</em> e scegli il file del giorno che ti serve nella cartella dei backup automatici.</li>
+      <li>Funziona con Chrome (o Edge) sul Mac. Su iPhone e iPad, e con Safari o Firefox, usa <em>Salva backup</em>.</li>
+    </ul>
     <h3>Backup</h3>
     <p>Dal Menu, <em>Salva backup (.json)</em> salva un file con tutti i movimenti. Il nome contiene data e ora (es. <code>chioggia-backup-2026-10-26_182305.json</code>), così i backup non si sovrascrivono. Fallo spesso, in particolare dopo un'importazione e prima di svuotare la cache del browser.</p>
     <ul>
@@ -765,7 +795,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       if(!raw && !localStorage.getItem(KEY+'-seeded')){ rows = SEED.map(r=>({...r})); localStorage.setItem(KEY, JSON.stringify(rows)); localStorage.setItem(KEY+'-seeded','1'); } }
     catch(e){ storageOk = false; rows = []; }
   }
-  function save(){
+  function save(){ autoMark();
     try { localStorage.setItem(KEY, JSON.stringify(rows)); return true; }
     catch(e){ storageOk = false; showBanner('Il browser non permette di salvare i dati in modo permanente. Usa Menu → Salva backup prima di chiudere.'); return false; }
   }
@@ -782,7 +812,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   const CARD_RE = /carta\s*(di\s*)?credito/i;
   let catCarta = [];
   try { const a = JSON.parse(localStorage.getItem(CCKEY) || '[]'); catCarta = Array.isArray(a) ? a : []; } catch(e){}
-  function saveCatCarta(){ try { localStorage.setItem(CCKEY, JSON.stringify(catCarta)); } catch(e){} }
+  function saveCatCarta(){ autoMark(); try { localStorage.setItem(CCKEY, JSON.stringify(catCarta)); } catch(e){} }
   const isCardCharge = r => r.tipo === 'uscita' && CARD_RE.test(r.categoria || '');
   const yearNum = r => +(yearOf(r.data) || r.periodo) || 0;
   let cardYrs = new Set(), cardMax = 0;
@@ -1122,7 +1152,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   menu.addEventListener('click', e => {
     const b = e.target.closest('button[data-act]'); if(!b) return;
     menu.hidden = true;
-    ({import:openImport, export:exportXlsx, backup:doBackup, restore:openRestore, backups:openBackups, forecast:()=>showForecast(true), scad:()=>showSc(true), carta:openCarta, docs:()=>openDocs(), guide:()=>$('#guideDlg').showModal(), wipe:openWipe})[b.dataset.act]();
+    ({import:openImport, export:exportXlsx, backup:doBackup, auto:openAuto, restore:openRestore, backups:openBackups, forecast:()=>showForecast(true), scad:()=>showSc(true), carta:openCarta, docs:()=>openDocs(), guide:()=>$('#guideDlg').showModal(), wipe:openWipe})[b.dataset.act]();
   });
   $('#guideClose').onclick = ()=>$('#guideDlg').close();
 
@@ -1186,6 +1216,120 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     });
   }
   let fsErr = '';
+  // ---------- backup automatico in una cartella scelta (per esempio su Google Drive)
+  const AUTOKEY = KEY + '-autobackup', AUTO_PRE = 'chioggia-backup-automatico-', AUTO_DELAY = 60*1000, AUTO_KEEP_DAYS = 30;
+  let autoCfg = {on:false, ultimo:'', file:'', cartella:'', errore:''};
+  try{ autoCfg = Object.assign(autoCfg, JSON.parse(localStorage.getItem(AUTOKEY) || '{}')); }catch(e){}
+  const saveAutoCfg = () => { try{ localStorage.setItem(AUTOKEY, JSON.stringify(autoCfg)); }catch(e){} };
+  let autoDir = null, autoTimer = null, autoDirty = false, autoBusy = false, autoAgain = false, autoNeedPerm = false;
+  function autoMark(){
+    try{ if(!autoCfg.on) return; }catch(e){ return; }   // chiamata durante l'avvio: ancora niente da fare
+    autoDirty = true; clearTimeout(autoTimer); autoTimer = setTimeout(()=>autoRun(false), AUTO_DELAY); renderAutoLine();
+  }
+  async function autoPickDir(){
+    const opt = {id:'chioggia-auto', mode:'readwrite', startIn: autoDir || 'documents'};
+    const h = await window.showDirectoryPicker(opt);
+    autoDir = h; await kvSet('autoDir', h); autoCfg.cartella = h.name; saveAutoCfg();
+    return h;
+  }
+  async function autoRun(ask){
+    if(!autoCfg.on || !FS_DIR) return false;
+    if(autoBusy){ autoAgain = true; return false; }
+    clearTimeout(autoTimer);
+    if(!autoDir) autoDir = await kvGet('autoDir');
+    if(!autoDir || !(await permOk(autoDir, ask))){ autoNeedPerm = true; renderAutoLine(); return false; }
+    autoNeedPerm = false;
+    if(!rows.length){ autoDirty = false; renderAutoLine(); return false; }   // non sovrascrive mai un backup con un registro vuoto
+    autoBusy = true; renderAutoLine();
+    const name = AUTO_PRE + stampTime().slice(0,10) + '.json';
+    try{
+      const blob = await backupBlob();
+      const fh = await autoDir.getFileHandle(name, {create:true});
+      const w = await fh.createWritable(); await w.write(blob); await w.close();
+      autoDirty = false;
+      Object.assign(autoCfg, {ultimo:new Date().toISOString(), file:name, cartella:autoDir.name, errore:''}); saveAutoCfg();
+      autoPrune().catch(()=>{});
+      return true;
+    }catch(e){
+      autoCfg.errore = (e && (e.message || e.name)) || 'errore sconosciuto'; saveAutoCfg();
+      return false;
+    }finally{
+      autoBusy = false; renderAutoLine(); if($('#autoDlg').open) renderAutoDlg();
+      if(autoAgain){ autoAgain = false; autoMark(); }
+    }
+  }
+  async function autoPrune(){   // tiene i backup automatici degli ultimi 30 giorni
+    const t = new Date(Date.now() - AUTO_KEEP_DAYS*864e5), lim = `${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(t.getDate())}`;
+    const old = [];
+    for await (const [n, h] of autoDir.entries()){
+      if(h.kind === 'file' && n.startsWith(AUTO_PRE) && n.endsWith('.json')){ const d = n.slice(AUTO_PRE.length, AUTO_PRE.length+10); if(/^\d{4}-\d{2}-\d{2}$/.test(d) && d < lim) old.push(n); }
+    }
+    for(const n of old){ try{ await autoDir.removeEntry(n); }catch(e){} }
+  }
+  const fmtWhen = iso => { const d = new Date(iso); if(isNaN(d)) return '—'; const oggi = new Date().toDateString() === d.toDateString(); return (oggi ? 'oggi' : d.toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit',year:'numeric'})) + ' alle ' + d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}); };
+  function renderAutoLine(){
+    const el = $('#autoLine'); if(!el) return;
+    if(!autoCfg.on){ el.hidden = true; return; }
+    el.hidden = false;
+    if(!FS_DIR){ el.className = 'autoline warn'; el.innerHTML = '⚠ Il backup automatico non funziona in questo browser: usa Chrome sul Mac.'; return; }
+    if(autoNeedPerm){ el.className = 'autoline warn'; el.innerHTML = `⚠ Backup automatico in pausa: il browser chiede il permesso di scrivere nella cartella${autoCfg.cartella ? ` “${esc(autoCfg.cartella)}”` : ''}. <button class="btn" type="button" id="autoResume">Riattiva</button>`; return; }
+    if(autoCfg.errore){ el.className = 'autoline warn'; el.innerHTML = `⚠ L'ultimo backup automatico non è riuscito (${esc(autoCfg.errore)}). <button class="btn" type="button" id="autoResume">Riprova</button>`; return; }
+    el.className = 'autoline ok';
+    el.innerHTML = `✓ Backup automatico nella cartella “${esc(autoCfg.cartella || '')}”` + (autoBusy ? ' · salvataggio in corso…' : autoCfg.ultimo ? ` · ultimo ${fmtWhen(autoCfg.ultimo)}` : '') + (autoDirty && !autoBusy ? ' · modifiche da salvare tra poco' : '');
+  }
+  $('#autoLine').addEventListener('click', async e=>{ if(e.target.id === 'autoResume'){ if(await autoRun(true)) showOk('Backup automatico eseguito.'); } });
+  function renderAutoDlg(){
+    $('#autoOn').checked = !!autoCfg.on; $('#autoOn').disabled = !FS_DIR; $('#autoNow').disabled = !FS_DIR;
+    if(!FS_DIR){
+      $('#autoDirBox').innerHTML = '<span>Questo browser non permette al programma di scrivere da solo in una cartella. Il backup automatico funziona con <strong>Chrome</strong> (o Edge) sul Mac; su iPhone e iPad usa <em>Salva backup</em>.</span>';
+      $('#autoInfo').textContent = ''; return;
+    }
+    $('#autoDirBox').innerHTML = autoDir
+      ? `<span>Cartella: <strong>${esc(autoDir.name)}</strong></span><button class="btn" type="button" id="autoPick">Cambia cartella…</button>`
+      : `<span>Cartella: <em>non ancora scelta</em></span><button class="btn" type="button" id="autoPick">Scegli cartella…</button>`;
+    const info = [];
+    if(autoCfg.ultimo) info.push(`Ultimo backup automatico: ${fmtWhen(autoCfg.ultimo)} (${autoCfg.file}).`);
+    if(autoCfg.errore) info.push(`Ultimo tentativo non riuscito: ${autoCfg.errore}.`);
+    info.push(`Viene tenuto un file per ogni giorno (${AUTO_PRE}AAAA-MM-GG.json), aggiornato durante la giornata; quelli più vecchi di ${AUTO_KEEP_DAYS} giorni vengono cancellati. I backup che fai tu con “Salva backup” non vengono mai toccati.`);
+    $('#autoInfo').textContent = info.join(' ');
+  }
+  async function openAuto(){
+    if(FS_DIR && !autoDir) autoDir = await kvGet('autoDir');
+    $('#autoMsg').textContent = ''; renderAutoDlg(); $('#autoDlg').showModal();
+  }
+  $('#autoClose').onclick = () => $('#autoDlg').close();
+  $('#autoDirBox').addEventListener('click', async e=>{
+    if(e.target.id !== 'autoPick') return;
+    try{ await autoPickDir(); $('#autoMsg').textContent = ''; if(autoCfg.on){ if(await autoRun(true)) showOk(`Backup automatico salvato nella cartella “${autoDir.name}”.`); } renderAutoDlg(); }
+    catch(err){ if(!err || err.name !== 'AbortError') $('#autoMsg').textContent = 'Non posso usare quella cartella' + (err && err.message ? ': ' + err.message : '') + '. Prova a sceglierne un’altra.'; }
+  });
+  $('#autoOn').addEventListener('change', async e=>{
+    $('#autoMsg').textContent = '';
+    if(!e.target.checked){ autoCfg.on = false; saveAutoCfg(); clearTimeout(autoTimer); renderAutoLine(); renderAutoDlg(); return; }
+    try{
+      if(!autoDir) autoDir = await kvGet('autoDir');
+      if(!autoDir) await autoPickDir();
+      autoCfg.on = true; autoCfg.errore = ''; saveAutoCfg();
+      const ok = await autoRun(true);
+      if(ok) showOk(`Backup automatico attivo: primo backup salvato nella cartella “${autoDir.name}”.`);
+      else if(!rows.length) $('#autoMsg').textContent = 'Attivo. Il primo backup verrà fatto appena inserisci dei dati.';
+    }catch(err){
+      e.target.checked = false; autoCfg.on = false; saveAutoCfg();
+      if(!err || err.name !== 'AbortError') $('#autoMsg').textContent = 'Non posso usare quella cartella' + (err && err.message ? ': ' + err.message : '') + '.';
+    }
+    renderAutoLine(); renderAutoDlg();
+  });
+  $('#autoNow').onclick = async () => {
+    $('#autoMsg').textContent = '';
+    if(!autoCfg.on){ $('#autoMsg').textContent = 'Prima attiva il backup automatico.'; return; }
+    if(await autoRun(true)) showOk(`Backup salvato nella cartella “${autoDir.name}”: ${autoCfg.file}.`);
+    else if(!rows.length) $('#autoMsg').textContent = 'Non ci sono dati da salvare.';
+  };
+  document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState === 'hidden' && autoDirty) autoRun(false); });
+  window.addEventListener('pagehide', ()=>{ if(autoDirty) autoRun(false); });
+  if(autoCfg.on && FS_DIR) kvGet('autoDir').then(async h=>{ autoDir = h; if(!h || !(await permOk(h, false))) autoNeedPerm = true; renderAutoLine(); });
+  else renderAutoLine();
+
   async function doBackup(){
     fsErr = '';
     const name = `chioggia-backup-${stampTime()}.json`, blob = backupBlob(), n = rows.length;   // il file (con i documenti) si prepara mentre scegli dove salvarlo
@@ -1586,7 +1730,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   const RICKEY = KEY + '-ricorrenti', PVKEY = KEY + '-previsione';
   let ric = [];
   try { const a = JSON.parse(localStorage.getItem(RICKEY) || '[]'); ric = Array.isArray(a) ? a : []; } catch(e){}
-  function saveRic(){ try { localStorage.setItem(RICKEY, JSON.stringify(ric)); } catch(e){ showBanner('Non riesco a salvare le spese ricorrenti nel browser. Salva un backup.'); } }
+  function saveRic(){ autoMark(); try { localStorage.setItem(RICKEY, JSON.stringify(ric)); } catch(e){ showBanner('Non riesco a salvare le spese ricorrenti nel browser. Salva un backup.'); } }
   const pv = {mesi:12, da:'', stima:true, anni:3, escluse:[]};
   try { Object.assign(pv, JSON.parse(localStorage.getItem(PVKEY) || '{}')); } catch(e){}
   if(!Array.isArray(pv.escluse)) pv.escluse = [];
