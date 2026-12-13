@@ -246,6 +246,13 @@ label select.catsel+input{margin-top:6px}
 .autoline.ok{color:var(--in)}
 .autoline.warn{color:var(--warn)}
 .autoline .btn{padding:3px 10px;font-size:12.5px}
+.cattab td{vertical-align:middle}
+.cattab .cname{font-weight:600}
+.cattab .csim{display:block;font-size:12px;color:var(--warn);font-weight:400;margin-top:2px}
+.cattab .chid{opacity:.55}
+.cattab .cuse{font-size:12.5px;color:var(--muted);white-space:nowrap}
+.cattab input,.cattab select{font:13.5px var(--body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:5px 8px;max-width:220px}
+.cattab .dact{justify-content:flex-start}
 </style>
 </head>
 <body>
@@ -276,6 +283,7 @@ label select.catsel+input{margin-top:6px}
           <button type="button" data-act="backups">Backup precedenti…</button>
           <hr>
           <button type="button" data-act="docs">📎 Documenti allegati…</button>
+          <button type="button" data-act="cats">Gestisci categorie…</button>
           <button type="button" data-act="carta">Spese pagate con carta…</button>
           <hr>
           <button type="button" data-act="guide">Guida</button>
@@ -476,6 +484,16 @@ label select.catsel+input{margin-top:6px}
   </div>
 </dialog>
 
+<dialog id="catDlg" class="wide">
+  <div class="dbody">
+    <h2>Gestisci categorie</h2>
+    <p class="help">Qui puoi <strong>rinominare</strong> una categoria (cambia in tutti i movimenti), <strong>unirla</strong> a un'altra (i suoi movimenti passano all'altra e lei sparisce) oppure <strong>nasconderla</strong> dai menu, se non la usi più: i movimenti vecchi restano e contano nei totali.</p>
+    <p class="help" id="catInfo"></p>
+    <div class="prevbox" style="max-height:60vh"><table class="doctab cattab"><thead><tr><th>Categoria</th><th>Uso</th><th>Azioni</th></tr></thead><tbody id="catBody"></tbody></table></div>
+    <div class="formbar"><span class="help">Consiglio: prima di unire o rinominare molte categorie fai un backup.</span><div class="r"><button class="btn primary" id="catClose" type="button">Chiudi</button></div></div>
+  </div>
+</dialog>
+
 <dialog id="dlg">
   <form class="dbody" id="form">
     <h2 id="formTitle">Nuovo movimento</h2>
@@ -653,6 +671,14 @@ label select.catsel+input{margin-top:6px}
       <li>Gestione Chioggia e Gestione Villaguattera hanno memorie separate: i dati dell'una non compaiono mai nell'altra.</li>
       <li>Per portare qui i dati della versione che usavi sul Mac (il file .html): da quella fai Menu → <em>Salva backup</em>, poi qui Menu → <em>Ripristina da backup</em> e scegli il file. Va fatto una volta sola.</li>
       <li>Se cancelli i dati di navigazione del browser, i dati del programma si cancellano. Fai backup spesso e tienili, per esempio, su Google Drive.</li>
+    </ul>
+    <h3>Gestire le categorie</h3>
+    <ul>
+      <li>Menu → <em>Gestisci categorie…</em> mostra tutte le categorie, con quanti movimenti e spese ricorrenti le usano e la data dell'ultimo movimento.</li>
+      <li><strong>Rinomina</strong>: cambia il nome della categoria in tutti i movimenti e nelle spese ricorrenti. Se scrivi il nome di una categoria che esiste già, le due vengono unite.</li>
+      <li><strong>Unisci in…</strong>: sposta tutti i movimenti di una categoria in un'altra; la prima sparisce. Le categorie quasi uguali (per esempio “Luce” e “luce”) sono segnalate con ⚠ e hanno il pulsante per unirle con un clic.</li>
+      <li><strong>Nascondi</strong>: la categoria non compare più nel menu del nuovo movimento e delle spese ricorrenti. Nel filtro del registro resta in fondo, sotto “Categorie nascoste”, così puoi ancora ritrovare i movimenti vecchi, che continuano a contare nei totali. Con <em>Mostra nei menu</em> torna visibile.</li>
+      <li>Una categoria sparisce da sola quando nessun movimento e nessuna spesa ricorrente la usa più. Le modifiche entrano nel backup.</li>
     </ul>
     <h3>Documenti allegati (PDF, ricevute, foto)</h3>
     <ul>
@@ -865,14 +891,21 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     $('#bars').innerHTML = arr.length ? arr.map(([k,v])=>`<div class="bar"><div class="top"><span>${esc(k)}</span><span>${eur.format(v)}</span></div><div class="track"><div class="fill" style="width:${Math.max(1,v/max*100).toFixed(1)}%"></div></div></div>`).join('') : '<div class="help">Nessun importo in questo periodo.</div>';
   }
   const CAT_FISSE = ['Energia Elettrica']; // categorie sempre proposte in Nuovo movimento
+  const HIDKEY = KEY + '-catnascoste';
+  let catHidden = [];
+  try { const a = JSON.parse(localStorage.getItem(HIDKEY) || '[]'); catHidden = Array.isArray(a) ? a : []; } catch(e){}
+  function saveHidden(){ autoMark(); try { localStorage.setItem(HIDKEY, JSON.stringify(catHidden)); } catch(e){} }
   // ---------- scelta della categoria: "➕ Nuova categoria…" in cima, poi le esistenti
   const NEWCAT = '__nuova__';
   function allCats(){
+    return allCatsAll().filter(c=>!catHidden.includes(c));
+  }
+  function allCatsAll(){
     return [...new Set(CAT_FISSE.concat(rows.map(r=>r.categoria)).concat((typeof ric!=='undefined'?ric:[]).map(r=>r.categoria)).filter(c=>c && c!=='(senza categoria)'))].sort((a,b)=>a.localeCompare(b,'it'));
   }
   function syncCatSel(id){
     const inp = $('#'+id), sel = $('#'+id+'Sel'); if(!inp || !sel) return;
-    const cats = allCats(), v = inp.value.trim();
+    const v = inp.value.trim(), cats = allCats().concat(v && catHidden.includes(v) ? [v] : []).sort((a,b)=>a.localeCompare(b,'it'));
     sel.innerHTML = `<option value="${NEWCAT}">➕ Nuova categoria…</option>` + '<option value="" disabled>— oppure scegli una categoria —</option>' + cats.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');
     if(!v){ sel.value = ''; inp.hidden = true; if(sel.selectedIndex < 0) sel.selectedIndex = 1; }
     else if(cats.includes(v)){ sel.value = v; inp.hidden = true; }
@@ -889,7 +922,9 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   function renderCats(){
     const cats = [...new Set(rows.map(r=>r.categoria).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'it'));
     const cur = $('#fCat').value;
-    $('#fCat').innerHTML = '<option value="">Tutte le categorie</option>' + cats.map(c=>`<option${c===cur?' selected':''}>${esc(c)}</option>`).join('');
+    const vis = cats.filter(c=>!catHidden.includes(c)), hid = cats.filter(c=>catHidden.includes(c));
+    $('#fCat').innerHTML = '<option value="">Tutte le categorie</option>' + vis.map(c=>`<option${c===cur?' selected':''}>${esc(c)}</option>`).join('')
+      + (hid.length ? '<optgroup label="Categorie nascoste">' + hid.map(c=>`<option${c===cur?' selected':''}>${esc(c)}</option>`).join('') + '</optgroup>' : '');
     const catsForm = [...new Set([...CAT_FISSE, ...cats])].sort((a,b)=>a.localeCompare(b,'it'));
     $('#catList').innerHTML = catsForm.map(c=>`<option value="${esc(c)}">`).join('');
   }
@@ -1081,6 +1116,80 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     else if(a==='rm'){ if(!confirmReplace(`Elimino definitivamente “${x.d.name}”? Era allegato a un movimento che non esiste più.`)) return; try{ await docDelMany([x.d.id]); docOrph = docOrph.filter(d=>d.id!==x.d.id); renderDocs(); }catch(err){ showBanner('Non sono riuscito a eliminare il documento.'); } }
   });
 
+  // ---------- gestione delle categorie: rinomina, unisci, nascondi
+  let catEdit = null;
+  const catKeyNorm = c => String(c||'').toLowerCase().replace(/[\s\-_.()]+/g,'');
+  function catStats(){
+    const m = new Map();
+    const get = c => { if(!m.has(c)) m.set(c, {mov:0, ric:0, ultimo:''}); return m.get(c); };
+    allCatsAll().forEach(get);
+    rows.forEach(r=>{ const c = r.categoria; if(!c || c==='(senza categoria)') return; const x = get(c); x.mov++; if(r.data && r.data > x.ultimo) x.ultimo = r.data; });
+    ric.forEach(r=>{ if(r.categoria) get(r.categoria).ric++; });
+    return m;
+  }
+  function renameCat(a, b){
+    let n = 0;
+    rows.forEach(r=>{ if(r.categoria===a){ r.categoria = b; n++; } });
+    ric.forEach(r=>{ if(r.categoria===a) r.categoria = b; });
+    const swap = list => [...new Set(list.map(x=>x===a ? b : x))];
+    if(catCarta.includes(a)){ catCarta = swap(catCarta); saveCatCarta(); }
+    if(pv.escluse.includes(a)){ pv.escluse = swap(pv.escluse); savePv(); }
+    if(catHidden.includes(a)){ catHidden = catHidden.filter(x=>x!==a); saveHidden(); }
+    if($('#fCat').value===a) $('#fCat').value = '';
+    save(); saveRic(); renderAll();
+    return n;
+  }
+  function openCats(){ catEdit = null; renderCatsDlg(); $('#catDlg').showModal(); }
+  function renderCatsDlg(){
+    const st = catStats(), cats = [...st.keys()].sort((a,b)=>a.localeCompare(b,'it'));
+    const groups = new Map(); cats.forEach(c=>{ const k = catKeyNorm(c); groups.set(k, (groups.get(k)||[]).concat(c)); });
+    const nSim = [...groups.values()].filter(g=>g.length>1).length;
+    $('#catInfo').textContent = `${cats.length} categorie${catHidden.length ? `, di cui ${catHidden.filter(c=>st.has(c)).length} nascoste` : ''}.` + (nSim ? ` ⚠ ${nSim === 1 ? 'C’è una coppia' : `Ci sono ${nSim} gruppi`} di categorie quasi uguali (per esempio con maiuscole diverse): puoi unirle con un clic.` : '');
+    $('#catBody').innerHTML = cats.map((c,i)=>{
+      const x = st.get(c), hid = catHidden.includes(c), sim = groups.get(catKeyNorm(c)).filter(z=>z!==c);
+      const uso = [x.mov ? `${x.mov} moviment${x.mov===1?'o':'i'}` : 'nessun movimento', x.ric ? `${x.ric} ricorrent${x.ric===1?'e':'i'}` : ''].filter(Boolean).join(' · ') + (x.ultimo ? `<br>ultimo: ${fmtD(x.ultimo)}` : '');
+      if(catEdit === c) return `<tr><td colspan="3"><div class="dact" style="align-items:center"><input id="catNew" value="${esc(c)}" aria-label="Nuovo nome"><button type="button" class="btn sm primary" data-ca="ren-ok" data-i="${i}">Salva nome</button><button type="button" class="btn sm" data-ca="ren-no">Annulla</button></div></td></tr>`;
+      const others = cats.filter(z=>z!==c);
+      return `<tr class="${hid?'chid':''}"><td class="cname">${esc(c)}${hid?' <span class="cuse">(nascosta)</span>':''}${sim.length?`<span class="csim">⚠ simile a: ${sim.map(esc).join(', ')}</span>`:''}</td>
+        <td class="cuse">${uso}</td>
+        <td><div class="dact">
+          ${sim.length ? `<button type="button" class="btn sm" data-ca="merge-sim" data-i="${i}" title="Sposta i movimenti in “${esc(sim[0])}”">Unisci in “${esc(sim[0])}”</button>` : ''}
+          <button type="button" class="btn sm" data-ca="ren" data-i="${i}">Rinomina</button>
+          <select data-ca="merge" data-i="${i}" aria-label="Unisci in un'altra categoria"><option value="">Unisci in…</option>${others.map(z=>`<option value="${esc(z)}">${esc(z)}</option>`).join('')}</select>
+          <button type="button" class="btn sm" data-ca="hide" data-i="${i}">${hid ? 'Mostra nei menu' : 'Nascondi'}</button>
+        </div></td></tr>`;
+    }).join('') || '<tr><td colspan="3" class="empty">Nessuna categoria.</td></tr>';
+    renderCatsDlg.cats = cats; renderCatsDlg.st = st;
+    const inp = $('#catNew'); if(inp){ inp.focus(); inp.select(); }
+  }
+  function doMerge(a, b){
+    if(!a || !b || a===b) return;
+    const x = renderCatsDlg.st.get(a) || {mov:0, ric:0};
+    if(!confirmReplace(`Sposto ${x.mov} moviment${x.mov===1?'o':'i'}${x.ric?` e ${x.ric} spes${x.ric===1?'a ricorrente':'e ricorrenti'}`:''} da “${a}” a “${b}”? La categoria “${a}” sparirà.`)){ renderCatsDlg(); return; }
+    const n = renameCat(a, b); catEdit = null; renderCatsDlg();
+    showOk(`Unite le categorie: ${n} moviment${n===1?'o':'i'} spostat${n===1?'o':'i'} da “${a}” a “${b}”.`);
+  }
+  function doRename(a){
+    const b = ($('#catNew').value || '').trim();
+    if(!b || b===a){ catEdit = null; renderCatsDlg(); return; }
+    if(b==='(senza categoria)'){ return; }
+    if(renderCatsDlg.st.has(b)) return doMerge(a, b);
+    const n = renameCat(a, b); catEdit = null; renderCatsDlg();
+    showOk(`Categoria rinominata in “${b}” (${n} moviment${n===1?'o':'i'}).`);
+  }
+  $('#catBody').addEventListener('click', e=>{
+    const b = e.target.closest('button[data-ca]'); if(!b) return;
+    const c = renderCatsDlg.cats[+b.dataset.i], a = b.dataset.ca;
+    if(a==='ren'){ catEdit = c; renderCatsDlg(); }
+    else if(a==='ren-no'){ catEdit = null; renderCatsDlg(); }
+    else if(a==='ren-ok') doRename(c);
+    else if(a==='merge-sim'){ const sim = renderCatsDlg.cats.filter(z=>z!==c && catKeyNorm(z)===catKeyNorm(c)); doMerge(c, sim[0]); }
+    else if(a==='hide'){ if(catHidden.includes(c)) catHidden = catHidden.filter(z=>z!==c); else catHidden.push(c); saveHidden(); renderAll(); renderCatsDlg(); showOk(catHidden.includes(c) ? `“${c}” non compare più nei menu. I suoi movimenti restano.` : `“${c}” compare di nuovo nei menu.`); }
+  });
+  $('#catBody').addEventListener('change', e=>{ const sel = e.target.closest('select[data-ca="merge"]'); if(sel && sel.value) doMerge(renderCatsDlg.cats[+sel.dataset.i], sel.value); });
+  $('#catBody').addEventListener('keydown', e=>{ if(e.target.id==='catNew'){ if(e.key==='Enter'){ e.preventDefault(); const i = renderCatsDlg.cats.indexOf(catEdit); doRename(catEdit); } else if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); catEdit = null; renderCatsDlg(); } } });
+  $('#catClose').onclick = () => $('#catDlg').close();
+
   // ---------- edit form
   function openForm(r){
     editing = r ? r.id : null; delArmed=false;
@@ -1152,7 +1261,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   menu.addEventListener('click', e => {
     const b = e.target.closest('button[data-act]'); if(!b) return;
     menu.hidden = true;
-    ({import:openImport, export:exportXlsx, backup:doBackup, auto:openAuto, restore:openRestore, backups:openBackups, forecast:()=>showForecast(true), scad:()=>showSc(true), carta:openCarta, docs:()=>openDocs(), guide:()=>$('#guideDlg').showModal(), wipe:openWipe})[b.dataset.act]();
+    ({import:openImport, export:exportXlsx, backup:doBackup, auto:openAuto, restore:openRestore, backups:openBackups, forecast:()=>showForecast(true), scad:()=>showSc(true), carta:openCarta, cats:openCats, docs:()=>openDocs(), guide:()=>$('#guideDlg').showModal(), wipe:openWipe})[b.dataset.act]();
   });
   $('#guideClose').onclick = ()=>$('#guideDlg').close();
 
@@ -1186,7 +1295,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   }
   let okTimer=null;
   function showOk(t){ const b=$('#okBanner'); b.textContent=t; b.hidden=false; clearTimeout(okTimer); okTimer=setTimeout(()=>{ b.hidden=true; }, 9000); }
-  const backupBlob = async () => { const documenti = await docsForBackup(); return new Blob([JSON.stringify({app:'Gestione Chioggia', versione:1, salvato:new Date().toISOString(), movimenti:rows, ricorrenti:ric, categorieCarta:catCarta, documenti},null,1)],{type:'application/json'}); };
+  const backupBlob = async () => { const documenti = await docsForBackup(); return new Blob([JSON.stringify({app:'Gestione Chioggia', versione:1, salvato:new Date().toISOString(), movimenti:rows, ricorrenti:ric, categorieCarta:catCarta, categorieNascoste:catHidden, documenti},null,1)],{type:'application/json'}); };
 
   const FS_SAVE = typeof window.showSaveFilePicker === 'function';
   const IN_FRAME = (()=>{ try{ return window.self !== window.top; }catch(e){ return true; } })();
@@ -1386,6 +1495,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       }
       if(!Array.isArray(j) && Array.isArray(j.ricorrenti)){ ric = j.ricorrenti; saveRic(); }
       if(!Array.isArray(j) && Array.isArray(j.categorieCarta)){ catCarta = j.categorieCarta; saveCatCarta(); }
+      if(!Array.isArray(j) && Array.isArray(j.categorieNascoste)){ catHidden = j.categorieNascoste; saveHidden(); }
       save(); renderAll();
       showOk(`Ripristinati ${arr.length} movimenti${docMsg} da “${f.name}”.`);
       return true;
