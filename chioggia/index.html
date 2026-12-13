@@ -253,7 +253,12 @@ label select.catsel+input{margin-top:6px}
 .cattab .cuse{font-size:12.5px;color:var(--muted);white-space:nowrap}
 .cattab input,.cattab select{font:13.5px var(--body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:5px 8px;max-width:220px}
 .cattab .dact{justify-content:flex-start}
+.menutema{display:flex;align-items:center;gap:4px;padding:6px 8px 4px;font-size:13px;color:var(--muted)}
+.menutema span{margin-right:auto}
+.menu .menutema button{padding:5px 9px;font-size:13px;border:1px solid var(--line);border-radius:999px;color:var(--ink)}
+.menu .menutema button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--surface)}
 </style>
+<script>try{var t=localStorage.getItem('gestione-chioggia-tema');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
 </head>
 <body>
 <div class="wrap">
@@ -285,6 +290,8 @@ label select.catsel+input{margin-top:6px}
           <button type="button" data-act="docs">📎 Documenti allegati…</button>
           <button type="button" data-act="cats">Gestisci categorie…</button>
           <button type="button" data-act="carta">Spese pagate con carta…</button>
+          <hr>
+          <div class="menutema" role="group" aria-label="Aspetto"><span>Aspetto</span><button type="button" data-tema="auto" title="Segue l'impostazione del Mac">Automatico</button><button type="button" data-tema="light">Chiaro</button><button type="button" data-tema="dark">Scuro</button></div>
           <hr>
           <button type="button" data-act="guide">Guida</button>
           <button type="button" data-act="wipe" class="danger">Cancella tutti i dati…</button>
@@ -672,6 +679,8 @@ label select.catsel+input{margin-top:6px}
       <li>Per portare qui i dati della versione che usavi sul Mac (il file .html): da quella fai Menu → <em>Salva backup</em>, poi qui Menu → <em>Ripristina da backup</em> e scegli il file. Va fatto una volta sola.</li>
       <li>Se cancelli i dati di navigazione del browser, i dati del programma si cancellano. Fai backup spesso e tienili, per esempio, su Google Drive.</li>
     </ul>
+    <h3>Aspetto: chiaro, scuro o automatico</h3>
+    <p>Nel Menu, alla voce <em>Aspetto</em>, scegli <em>Chiaro</em>, <em>Scuro</em> oppure <em>Automatico</em>, che segue l'impostazione del Mac o dell'iPhone (chiaro di giorno, scuro di sera se l'hai impostato così). La scelta viene ricordata su questo dispositivo.</p>
     <h3>Gestire le categorie</h3>
     <ul>
       <li>Menu → <em>Gestisci categorie…</em> mostra tutte le categorie, con quanti movimenti e spese ricorrenti le usano e la data dell'ultimo movimento.</li>
@@ -1189,6 +1198,17 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   $('#catBody').addEventListener('change', e=>{ const sel = e.target.closest('select[data-ca="merge"]'); if(sel && sel.value) doMerge(renderCatsDlg.cats[+sel.dataset.i], sel.value); });
   $('#catBody').addEventListener('keydown', e=>{ if(e.target.id==='catNew'){ if(e.key==='Enter'){ e.preventDefault(); const i = renderCatsDlg.cats.indexOf(catEdit); doRename(catEdit); } else if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); catEdit = null; renderCatsDlg(); } } });
   $('#catClose').onclick = () => $('#catDlg').close();
+
+  // ---------- aspetto: chiaro, scuro o automatico
+  const TEMAKEY = 'gestione-chioggia-tema';
+  function getTema(){ try{ const t = localStorage.getItem(TEMAKEY); return t==='light'||t==='dark' ? t : 'auto'; }catch(e){ return 'auto'; } }
+  function setTema(t){
+    try{ if(t==='auto') localStorage.removeItem(TEMAKEY); else localStorage.setItem(TEMAKEY, t); }catch(e){}
+    if(t==='auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', t);
+    document.querySelectorAll('[data-tema]').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.tema===t)));
+  }
+  setTema(getTema());
+  document.querySelector('.menutema').addEventListener('click', e=>{ const b = e.target.closest('button[data-tema]'); if(b){ e.stopPropagation(); setTema(b.dataset.tema); } });
 
   // ---------- edit form
   function openForm(r){
