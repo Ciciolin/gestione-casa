@@ -45,7 +45,7 @@ GUIDE_OLD = '<p>Questo programma è un solo file HTML.'
 if GUIDE_OLD not in s: esci('guida cambiata: aggiornare lo script')
 s = s.replace(GUIDE_OLD,
   '<p><strong>Versione dimostrativa.</strong> Alla prima apertura il programma carica alcuni movimenti di esempio inventati, '
-  'per mostrare come funziona. Puoi toglierli con Menu → <em>Cancella tutti i dati</em>.</p>\n    ' + GUIDE_OLD, 1)
+  'per mostrare come funziona. Puoi toglierli con Altro → <em>Cancella tutti i dati</em>.</p>\n    ' + GUIDE_OLD, 1)
 
 # 3. dati di esempio inventati
 rnd = random.Random(7)
@@ -81,11 +81,22 @@ ric = [
   {'id': 'demor2', 'tipo': 'entrata', 'categoria': 'Stipendio', 'importo': 2000, 'ogni': 1, 'dal': '2026-12', 'al': '', 'giorno': 27, 'descrizione': 'Esempio: stipendio', 'pagati': []},
   {'id': 'demor3', 'tipo': 'uscita', 'categoria': 'Rifiuti', 'importo': 180, 'ogni': 6, 'dal': '2027-04', 'al': '', 'giorno': 30, 'descrizione': 'Esempio: tassa rifiuti', 'pagati': []},
 ]
+# pagina Banca: movimenti inventati
+banca = []
+def bk(tipo, imp, data, desc, cat='Da classificare'):
+    n = len(banca) + 1
+    banca.append({'id': 'demob%02d' % n, 'tipo': tipo, 'importo': imp, 'data': data, 'periodo': data[:4], 'categoria': cat, 'descrizione': desc, 'note': '',
+                  'stato': 'da verificare' if cat == 'Da classificare' else ('incassato' if tipo == 'entrata' else 'pagato'), 'ordine': n, 'bankKey': 'demo:%d' % n, 'banca': True})
+for g, neg, imp in ((3, 'SUPERMERCATO ESEMPIO', 48.30), (6, 'PANETTERIA ESEMPIO', 7.20), (9, 'FARMACIA ESEMPIO', 15.90), (14, 'PANETTERIA ESEMPIO', 6.80), (18, 'SUPERMERCATO ESEMPIO', 62.10)):
+    bk('uscita', imp, '2026-11-%02d' % g, 'Esempio: Pagamento su POS %s %02d/11-10:30' % (neg, g))
+bk('uscita', 25.00, '2026-11-05', 'Esempio: addebito abbonamento internet', 'Internet')
+bk('entrata', 2000.00, '2026-11-27', 'Esempio: stipendio mensile', 'Stipendio')
 j = lambda o: json.dumps(json.dumps(o, ensure_ascii=False), ensure_ascii=False)
 seed = ("\n  // ---------- versione dimostrativa: alla prima apertura carica dati di esempio inventati\n"
         "  try { if(!localStorage.getItem(KEY + '-demo-caricato')){\n"
         "    if(!localStorage.getItem(KEY)) localStorage.setItem(KEY, " + j(rows) + ");\n"
         "    if(!localStorage.getItem(KEY + '-ricorrenti')) localStorage.setItem(KEY + '-ricorrenti', " + j(ric) + ");\n"
+        "    if(!localStorage.getItem(KEY + '-banca')) localStorage.setItem(KEY + '-banca', " + j(banca) + ");\n"
         "    localStorage.setItem(KEY + '-demo-caricato', '1'); } } catch(e){}\n")
 anchor = "  const KEY = 'gestione-casa-demo-v1';\n"
 if s.count(anchor) != 1: esci('chiave di memoria non trovata: aggiornare lo script')

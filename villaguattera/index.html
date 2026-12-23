@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="it">
 <head>
+<script>try{var __t=(localStorage.getItem('gestione-villaguattera-v1-tema')||localStorage.getItem('gestione-villaguattera-tema'));if(__t==='light'||__t==='dark')document.documentElement.setAttribute('data-theme',__t);}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Gestione Villaguattera</title>
@@ -29,6 +30,24 @@
 [hidden]{display:none!important}
 label select.catsel+input{margin-top:6px}
 .grid2,.grid3{align-items:start}
+.themerow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 12px;font-size:14px}
+.themeseg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.menu .themeseg button{padding:5px 9px;border-radius:0;font-size:13px;white-space:nowrap}
+.menu{min-width:300px}
+.menu .themeseg button+button{border-left:1px solid var(--line)}
+.menu .themeseg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+#bkPrev td{vertical-align:middle}
+#bkPrev input[type=text]{font:13px var(--body);padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);width:100%;min-width:140px}
+#bkPrev tr.skip td{color:var(--muted)}
+#bkPrev tr.skip td.bdesc{text-decoration:line-through}
+#bkPrev .bdesc{max-width:380px;font-size:12px}
+#bkPrev .bst{font-size:12px;white-space:nowrap}
+.bkacc{display:flex;flex-wrap:wrap;gap:6px 18px}
+.rules{display:grid;gap:4px;max-height:180px;overflow:auto;font-size:13px}
+.rules div{display:flex;gap:8px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:3px 0}
+.rules button{all:unset;cursor:pointer;color:var(--out);font-size:12px;padding:2px 6px}
+.ruleform{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end}
+@media (max-width:640px){.ruleform{grid-template-columns:1fr}}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.45}
 .wrap{max-width:1120px;margin:0 auto;padding:28px 16px 64px;display:grid;gap:28px}
 header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px}
@@ -249,18 +268,210 @@ tr.det td{background:var(--bg);padding:8px 12px 12px}
 .cattab .cuse{font-size:12.5px;color:var(--muted);white-space:nowrap}
 .cattab input,.cattab select{font:13.5px var(--body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:5px 8px;max-width:220px}
 .cattab .dact{justify-content:flex-start}
-.menutema{display:flex;align-items:center;gap:4px;padding:6px 8px 4px;font-size:13px;color:var(--muted)}
-.menutema span{margin-right:auto}
-.menu .menutema button{padding:5px 9px;font-size:13px;border:1px solid var(--line);border-radius:999px;color:var(--ink)}
-.menu .menutema button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+/* ===== Stile "app": fondo grigio chiaro, schede bianche arrotondate, titoli marcati, colori pieni per le cifre chiave ===== */
+:root{
+  --bg:#f2f2f7; --surface:#ffffff; --surface2:#e9e9ef; --ink:#1c1c1e; --muted:#6e6e73; --line:#e3e3e8;
+  --accent:#1f5fd1; --accent-soft:#e4edfc;
+  --in:#1f8a4c; --in-soft:#e1f3e8; --out:#cf3a1f; --out-soft:#fde6e1;
+  --warn:#9a6700; --warn-soft:#fff2cc; --plan:#1f5fd1; --plan-soft:#e4edfc;
+  --spend:#cf3a1f; --spend-ink:#ffffff; --fab:#111114; --fab-ink:#ffffff;
+  --display:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",system-ui,sans-serif;
+  --body:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;
+  --mono:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;
+  --r-card:18px; --r-ctl:12px;
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.04);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#000000; --surface:#1c1c1e; --surface2:#2c2c2e; --ink:#f2f2f7; --muted:#98989f; --line:#2c2c2e;
+  --accent:#5b9bff; --accent-soft:#16284a;
+  --in:#4cd07d; --in-soft:#12301f; --out:#ff7a5c; --out-soft:#3a1a12;
+  --warn:#ffcc4d; --warn-soft:#3a2f0f; --plan:#5b9bff; --plan-soft:#16284a;
+  --spend:#d9442a; --spend-ink:#ffffff; --fab:#f2f2f7; --fab-ink:#111114;
+  --shadow:none; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#000000; --surface:#1c1c1e; --surface2:#2c2c2e; --ink:#f2f2f7; --muted:#98989f; --line:#2c2c2e;
+  --accent:#5b9bff; --accent-soft:#16284a;
+  --in:#4cd07d; --in-soft:#12301f; --out:#ff7a5c; --out-soft:#3a1a12;
+  --warn:#ffcc4d; --warn-soft:#3a2f0f; --plan:#5b9bff; --plan-soft:#16284a;
+  --spend:#d9442a; --spend-ink:#ffffff; --fab:#f2f2f7; --fab-ink:#111114;
+  --shadow:none; color-scheme:dark}
+
+body{font-size:15px;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+.wrap{gap:22px;padding:32px 20px 110px}
+h1{font-weight:800;letter-spacing:-.025em;font-size:clamp(30px,5vw,44px)}
+h1 .light{font-weight:300;color:var(--muted)}
+h2{font-weight:700;letter-spacing:-.015em;font-size:22px}
+.sub{font-size:14px}
+
+/* controlli */
+.btn{border:0;background:var(--surface);border-radius:999px;padding:9px 16px;font-weight:600;box-shadow:var(--shadow)}
+.btn:hover{background:var(--surface2)}
+.btn[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.btn.primary{background:var(--accent);color:#fff}
+.btn.danger{background:var(--surface);color:var(--out);box-shadow:inset 0 0 0 1.5px var(--out)}
+.btn.danger.armed{background:var(--out);color:#fff}
+.seg{border:0;background:var(--surface2);border-radius:999px;padding:3px;gap:2px}
+.seg button{border-radius:999px;padding:7px 14px;font-weight:600;color:var(--muted)}
+.seg button+button{border-left:0}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--out);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* menu a comparsa */
+.menu{border:0;border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.18);padding:8px}
+.menu button{border-radius:10px;padding:10px 12px}
+.menu button:hover,.menu button:focus-visible{background:var(--surface2)}
+.menu hr{border-top-color:var(--line)}
+.themeseg{border:0;background:var(--surface2);border-radius:999px;padding:2px}
+.menu .themeseg button{border-radius:999px;padding:5px 10px}
+.menu .themeseg button+button{border-left:0}
+.menu .themeseg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+
+/* riepilogo: schede separate, "Uscite" piena in rosso, "Entrate" azzurra */
+.summary{background:transparent;border:0;border-radius:0;gap:12px;overflow:visible;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.tile{border-radius:var(--r-card);padding:18px 20px;box-shadow:var(--shadow);gap:6px}
+.tile .lab{text-transform:none;letter-spacing:0;font-size:14px;font-weight:500}
+.tile .val{font-size:26px;font-weight:700;letter-spacing:-.02em}
+.tile.t-out{background:var(--spend)} .tile.t-out .lab,.tile.t-out .val,.tile.t-out .hint{color:var(--spend-ink)} .tile.t-out .hint{opacity:.85}
+.tile.t-in{background:var(--accent-soft)} .tile.t-in .lab{color:var(--accent)} .tile.t-in .val{color:var(--accent)}
+
+/* schede e tabelle */
+.panel,.tablebox,.scmon{border:0;border-radius:var(--r-card);box-shadow:var(--shadow)}
+.panel{padding:20px}
+th{background:transparent;text-transform:none;letter-spacing:0;font-size:13px;font-weight:600;border-bottom:1px solid var(--line)}
+th,td{padding:12px 16px}
+td{border-bottom:1px solid var(--line)}
+#tbody tr:hover,#fcTable tbody tr.mrow:hover,#ricTable tbody tr:hover{background:var(--surface2)}
+td.num{font-weight:600}
+td.date{font-size:13px}
+.cat{font-weight:600}
+.pill,.src{text-transform:none;letter-spacing:0;font-size:12px;font-weight:600;padding:3px 10px}
+.bar .track{height:8px;background:var(--surface2);border-radius:99px}
+.bar .fill{border-radius:99px;background:var(--accent)}
+.bar .top span:last-child{font-weight:600}
+.filters input,.filters select{border:0;background:var(--surface);border-radius:var(--r-ctl);padding:10px 12px;box-shadow:var(--shadow)}
+.count{font-size:13px}
+.banner,.scalert{border-radius:14px}
+tr.det td{background:var(--bg)}
+
+/* finestre */
+dialog{border:0;border-radius:22px;box-shadow:0 24px 70px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(0,0,0,.35);backdrop-filter:blur(3px)}
+.dbody{padding:24px;gap:16px}
+label input,label select,label textarea{border:0;background:var(--surface2);border-radius:var(--r-ctl);padding:11px 12px}
+fieldset{border:0;background:var(--bg);border-radius:14px;padding:14px}
+legend{float:left;width:100%;padding:0 0 4px;font-size:14px}
+.prevbox,.bkdir,.cattot,.itinfo{border:0;border-radius:14px}
+.prevbox{background:var(--bg)}
+#bkPrev input[type=text]{border:0;background:var(--surface);border-radius:8px}
+
+/* scadenzario e previsione */
+.scmon{padding:16px 18px}
+.scit{border-bottom-color:var(--line)}
+.mstack i:last-child{border-radius:5px 5px 0 0}
+.s-ric{background:#7aa7ef}
+.cattot strong{font-weight:700}
+
+@media (max-width:640px){
+  .wrap{padding:22px 16px 110px}
+  #mainTable tr{padding:14px 16px}
+}
+@media print{.tile,.panel,.tablebox,.scmon{box-shadow:none;border:1px solid #ccc}}
+/* ===== barra di navigazione: a sinistra sul computer, in basso sul telefono ===== */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e131b; --surface:#171d28; --surface2:#222a39; --line:#263042; --ink:#e8ecf3; --muted:#8b95a7;
+  --accent:#6b9bff; --accent-soft:#1b2a47; --plan:#6b9bff; --plan-soft:#1b2a47; --in:#4fd18b; --in-soft:#12301f;
+  --out:#ff7a5c; --spend:#e2553b; --fab:#f2f4f8; --fab-ink:#0e131b; --rail:#121823}}
+:root[data-theme="dark"]{
+  --bg:#0e131b; --surface:#171d28; --surface2:#222a39; --line:#263042; --ink:#e8ecf3; --muted:#8b95a7;
+  --accent:#6b9bff; --accent-soft:#1b2a47; --plan:#6b9bff; --plan-soft:#1b2a47; --in:#4fd18b; --in-soft:#12301f;
+  --out:#ff7a5c; --spend:#e2553b; --fab:#f2f4f8; --fab-ink:#0e131b; --rail:#121823}
+:root{--rail:#ffffff}
+#addBtn,#scBtn,#fcBtn,#menuBtn{display:none!important}
+.rail{position:fixed;z-index:40;background:var(--rail);display:flex;align-items:center}
+.rail button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;justify-items:center;gap:4px;color:var(--muted);font-size:12px;font-weight:500;text-align:center;border-radius:12px;padding:8px 4px}
+.rail button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.rail button:hover{color:var(--ink);background:var(--surface2)}
+.rail button[aria-current="page"]{color:var(--ink);font-weight:700}
+.rail button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.rail .rplus{width:52px;height:52px;border-radius:16px;background:var(--fab);color:var(--fab-ink);padding:0;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.rail .rplus svg{width:24px;height:24px;stroke-width:2}
+.rail .rplus:hover{background:var(--fab);color:var(--fab-ink);transform:scale(1.05)}
+@media (min-width:761px){
+  body{padding-left:100px}
+  .rail{left:0;top:0;bottom:0;width:100px;flex-direction:column;justify-content:flex-end;gap:10px;padding:20px 10px 24px;border-right:1px solid var(--line)}
+  .rail button:not(.rplus){width:80px}
+  .rail .rplus{margin-bottom:14px}
+  .menu{position:fixed;left:108px;right:auto;top:auto;bottom:20px;max-height:calc(100vh - 40px);overflow:auto}
+}
+@media (max-width:760px){
+  .wrap{padding-bottom:120px}
+  .rail{left:0;right:0;bottom:0;height:76px;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));justify-content:space-around;border-top:1px solid var(--line)}
+  .rail button:not(.rplus){flex:1;padding:6px 2px}
+  .rail .rplus{position:fixed;right:16px;bottom:92px;width:58px;height:58px;border-radius:50%}
+  .menu{position:fixed;left:12px;right:12px;top:auto;bottom:86px;max-height:calc(100vh - 110px);overflow:auto;min-width:0}
+}
+@media print{.rail{display:none!important} body{padding-left:0}}
+/* rifiniture */
+.dbody .btn:not(.primary):not(.danger),.panel .btn:not(.primary):not(.danger),.scmon .btn:not(.primary):not(.danger){background:var(--surface2);box-shadow:none}
+.s-prev{background:var(--spend)} .s-ric{background:var(--accent)}
+.src-late{box-shadow:inset 0 0 0 1px currentColor}
+@media (min-width:761px){.rail{justify-content:flex-start;padding-top:28px}.menu{top:20px;bottom:auto}}
+@media (max-width:640px){.summary{grid-template-columns:1fr 1fr;gap:10px}.tile{padding:14px 15px;min-width:0}.tile .val{font-size:clamp(17px,5.2vw,22px)}.tile .hint{font-size:12px}}
+.selbar{position:sticky;top:8px;z-index:15;display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--surface);border-radius:16px;box-shadow:0 8px 28px rgba(0,0,0,.18);padding:12px 14px;margin-bottom:12px}
+.selbar .chk{white-space:nowrap}
+.selbar .catwrap{flex:1 1 200px;min-width:0}
+.selbar select,.selbar .catwrap input{width:100%;font:14px var(--body);border:0;background:var(--surface2);color:var(--ink);border-radius:var(--r-ctl);padding:9px 11px}
+.selbar .btn:not(.primary){background:var(--surface2);box-shadow:none}
+.rsel{width:17px;height:17px;margin:0 8px 0 0;vertical-align:-3px;accent-color:var(--accent)}
+#tbody tr.sel{background:var(--accent-soft)}
+.groups{display:grid;gap:2px;max-height:230px;overflow:auto;font-size:14px}
+.groups div{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:6px 2px;border-bottom:1px solid var(--line)}
+#bankView{display:grid;gap:18px}
+.bhead{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.bhead h2{margin:0}
+.bnav{display:flex;align-items:center;gap:6px}
+.bnav strong{min-width:150px;text-align:center;font-size:17px}
+.bnav .btn{padding:7px 14px}
+.bfil{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.bfil input,.bfil select{font:14px var(--body);border:0;background:var(--surface);color:var(--ink);border-radius:var(--r-ctl);padding:10px 12px;box-shadow:var(--shadow);min-width:0}
+.bfil input{flex:1 1 180px}
+.bday{font-size:13px;font-weight:600;color:var(--muted);margin:16px 4px 6px}
+.bcard{background:var(--surface);border-radius:var(--r-card);box-shadow:var(--shadow);overflow:hidden}
+.brow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);cursor:pointer}
+.brow:last-child{border-bottom:0}
+.brow:hover,.brow:focus-visible{background:var(--surface2)}
+.brow.sel{background:var(--accent-soft)}
+.brow .bt{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brow .bs{font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin-top:2px}
+.brow .bs .no{color:var(--warn);font-weight:600}
+.brow .ba{font-weight:700;white-space:nowrap}
+.brow .rsel{margin:0}
+.bfull{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.blink{background:var(--bg);border-radius:14px;padding:12px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;font-size:14px}
+.tile.tbtn{cursor:pointer}
+@media (max-width:640px){.bnav strong{min-width:120px;font-size:15px}.brow{padding:12px 14px}}
+.docs{border:0;background:var(--bg);border-radius:14px;padding:12px 14px}
+.docs.drop{box-shadow:inset 0 0 0 2px var(--accent)}
+.btn.sm{border-radius:999px}
+.dbody .doctab .btn,.docfilters input,.docfilters select,.cattab input,.cattab select{border:0;background:var(--surface2)}
+.doctab th{background:var(--bg)}
+.clip{border:0;background:var(--accent-soft);color:var(--accent);font-weight:600}
+.autoline .btn{background:var(--surface2);box-shadow:none}
 </style>
-<script>try{var t=localStorage.getItem('gestione-villaguattera-tema');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
 </head>
 <body>
+<nav class="rail" aria-label="Sezioni">
+  <button type="button" class="rplus" data-nav="add" title="Nuovo movimento" aria-label="Nuovo movimento"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button type="button" data-nav="reg"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Registro</button>
+  <button type="button" data-nav="bank"><svg viewBox="0 0 24 24"><path d="M3.5 9.5L12 4l8.5 5.5z"/><path d="M6 10v7M10 10v7M14 10v7M18 10v7M4 20h16"/></svg>Banca</button>
+  <button type="button" data-nav="sc"><svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 1 1 12 0c0 5 2 6.5 2 6.5H4S6 14 6 9"/><path d="M10 19a2 2 0 0 0 4 0"/></svg>Scadenze</button>
+  <button type="button" data-nav="fc"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 7-7"/><path d="M15 8h5v5"/></svg>Previsione</button>
+  <button type="button" data-nav="menu" aria-haspopup="true"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Altro</button>
+</nav>
 <div class="wrap">
   <header>
     <div>
-      <h1>Gestione Villaguattera</h1>
+      <h1><span class="light">Gestione</span> Villaguattera</h1>
       <p class="sub">Entrate e uscite di casa, voce per voce. Versione online: i dati restano solo nel browser di questo dispositivo.</p>
       <div class="autoline" id="autoLine" hidden></div>
     </div>
@@ -269,7 +480,7 @@ tr.det td{background:var(--bg);padding:8px 12px 12px}
       <button class="btn" id="scBtn" type="button" aria-pressed="false">🗓 Scadenze</button>
       <button class="btn" id="fcBtn" type="button" aria-pressed="false">📅 Previsione</button>
       <button class="btn" id="docBtn" type="button">📎 Documenti</button>
-      <button class="btn primary" id="addBtn" type="button">+ Nuovo movimento</button>
+      <button class="btn primary" id="addBtn" type="button" title="Nuovo movimento" aria-label="Nuovo movimento">+ Nuovo movimento</button>
       <div class="menuwrap">
         <button class="btn" id="menuBtn" type="button" aria-haspopup="true" aria-expanded="false">☰ Menu</button>
         <div class="menu" id="menu" hidden>
@@ -287,7 +498,9 @@ tr.det td{background:var(--bg);padding:8px 12px 12px}
           <button type="button" data-act="cats">Gestisci categorie…</button>
           <button type="button" data-act="carta">Spese pagate con carta…</button>
           <hr>
-          <div class="menutema" role="group" aria-label="Aspetto"><span>Aspetto</span><button type="button" data-tema="auto" title="Segue l'impostazione del Mac">Automatico</button><button type="button" data-tema="light">Chiaro</button><button type="button" data-tema="dark">Scuro</button></div>
+          <div class="themerow"><span>Aspetto</span><span class="themeseg" role="group" aria-label="Aspetto">
+            <button type="button" data-theme-set="auto" title="Segue l'impostazione del Mac">Auto</button><button type="button" data-theme-set="light">☀︎ Chiaro</button><button type="button" data-theme-set="dark">☾ Scuro</button>
+          </span></div>
           <hr>
           <button type="button" data-act="guide">Guida</button>
           <button type="button" data-act="wipe" class="danger">Cancella tutti i dati…</button>
@@ -332,6 +545,44 @@ tr.det td{background:var(--bg);padding:8px 12px 12px}
   </div>
 
   <!-- Scadenzario -->
+  <div id="bankView" hidden>
+    <div class="bhead">
+      <h2>Banca</h2>
+      <div class="tools">
+        <button class="btn primary" id="bRead" type="button">Aggiorna dalla banca</button>
+        <button class="btn" id="bRules" type="button">Regole di categoria</button>
+        <button class="btn" id="bXls" type="button">Importa Excel</button>
+      </div>
+    </div>
+    <div class="help" id="bInfo"></div>
+    <div class="msg" id="bMsg"></div>
+    <section class="summary" id="bSum" aria-label="Riepilogo della banca"></section>
+    <div class="bhead">
+      <div class="bnav"><button class="btn" id="bPrev" type="button" aria-label="Mese precedente">‹</button><strong id="bMes"></strong><button class="btn" id="bNext" type="button" aria-label="Mese successivo">›</button></div>
+      <button class="btn" id="bAll" type="button">Tutti i mesi</button>
+    </div>
+    <div class="cols">
+      <section>
+        <div class="selbar" id="selBar" hidden>
+          <label class="chk"><input type="checkbox" id="selAll" class="rsel"><span id="selN">0 selezionati</span></label>
+          <div class="catwrap"><select id="mCatBSel" class="catsel" aria-label="Nuova categoria"></select><input id="mCatB" placeholder="Scrivi la nuova categoria"></div>
+          <button class="btn primary" id="selGo" type="button" disabled>Cambia categoria</button>
+          <button class="btn" id="selReg" type="button" disabled>Porta nel registro</button>
+          <button class="btn" id="selEnd" type="button">Fine</button>
+        </div>
+        <div class="bfil">
+          <input id="bQ" type="search" placeholder="Cerca nei movimenti della banca" aria-label="Cerca nella banca">
+          <select id="bF" aria-label="Mostra"><option value="">Tutti</option><option value="cat">Da classificare</option><option value="fuori">Non nel registro</option><option value="reg">Già nel registro</option><option value="entrata">Solo entrate</option><option value="uscita">Solo uscite</option></select>
+          <button class="btn" id="selBtn" type="button">Seleziona più voci</button>
+        </div>
+        <div id="bList"></div>
+        <div class="count" id="bCount"></div>
+      </section>
+      <aside class="panel"><h2>Uscite per categoria</h2><div class="bars" id="bBars"></div></aside>
+    </div>
+    <input type="file" id="bFile" accept=".json" hidden>
+  </div>
+
   <div class="scview" id="scView" hidden>
     <div>
       <h2>Scadenzario delle uscite</h2>
@@ -433,7 +684,7 @@ tr.det td{background:var(--bg);padding:8px 12px 12px}
 <dialog id="autoDlg">
   <div class="dbody">
     <h2>Backup automatico</h2>
-    <p class="help">Quando è attivo, il programma salva da solo una copia di tutti i dati (movimenti, spese ricorrenti e documenti allegati) nella cartella che scegli, per esempio una cartella “Backup Villaguattera” dentro Google Drive. La copia viene fatta circa un minuto dopo ogni modifica e quando passi a un'altra finestra.</p>
+    <p class="help">Quando è attivo, il programma salva da solo una copia di tutti i dati (movimenti, spese ricorrenti, Banca e documenti allegati) nella cartella che scegli, per esempio una cartella “Backup Villaguattera” dentro Google Drive. La copia viene fatta circa un minuto dopo ogni modifica e quando passi a un'altra finestra.</p>
     <label class="chk"><input type="checkbox" id="autoOn"> Fai il backup automatico</label>
     <div class="bkdir" id="autoDirBox"></div>
     <p class="help" id="autoInfo"></p>
@@ -526,6 +777,78 @@ tr.det td{background:var(--bg);padding:8px 12px 12px}
   </form>
 </dialog>
 
+<!-- Movimento della banca -->
+<dialog id="bDlg">
+  <form class="dbody" id="bForm">
+    <h2 id="bdT"></h2>
+    <div class="itinfo" id="bdI"></div>
+    <label>Categoria<select id="bdCatSel" class="catsel"></select><input id="bdCat" placeholder="Scrivi la nuova categoria"></label>
+    <div>
+      <label class="chk"><input type="checkbox" id="bdR"> Usa questa categoria anche per i movimenti simili</label>
+      <label id="bdRW" hidden style="margin-top:10px">quando la descrizione contiene<input id="bdRT" type="text"></label>
+    </div>
+    <div class="blink" id="bdL"></div>
+    <div class="msg" id="bdM"></div>
+    <div class="formbar">
+      <button class="btn danger" id="bdDel" type="button">Togli dalla banca</button>
+      <div class="r"><button class="btn" id="bdX" type="button">Chiudi</button><button class="btn primary" type="submit">Salva</button></div>
+    </div>
+  </form>
+</dialog>
+
+<!-- Regole sui movimenti già importati -->
+<dialog id="ruleDlg" class="wide">
+  <div class="dbody">
+    <h2>Regole di categoria</h2>
+    <div id="ruleGroups"><p class="help">Movimenti ancora da classificare, raggruppati per descrizione. Premi “＋ regola” per dare una categoria a tutto il gruppo.</p><div class="groups" id="grList"></div></div>
+    <div id="ruleHost"></div>
+    <label class="chk"><input type="checkbox" id="ruAll"> Cambia anche i movimenti della banca che hanno già una categoria</label>
+    <div class="help" id="ruStats"></div>
+    <div class="prevbox" id="ruBox"><table><thead><tr><th>Data</th><th>Descrizione</th><th class="num">Importo</th><th>Categoria</th></tr></thead><tbody id="ruBody"></tbody></table></div>
+    <div class="formbar"><span></span><div class="r">
+      <button class="btn" id="ruClose" type="button">Chiudi</button>
+      <button class="btn primary" id="ruGo" type="button" disabled>Applica</button>
+    </div></div>
+  </div>
+</dialog>
+
+<!-- Estratto conto banca -->
+<dialog id="bankDlg" class="wide">
+  <div class="dbody">
+    <h2>Importa estratto conto</h2>
+    <p class="help">Dal sito o dall’app della tua banca: <em>Conto → Movimenti</em>, scegli il periodo, poi <em>Esporta → Excel</em>. Carica qui il file scaricato. Viene letto solo su questo computer. I movimenti già presenti vengono riconosciuti e saltati, quindi puoi importare anche periodi che si sovrappongono.</p>
+    <label>File dei movimenti<input id="bkFile" type="file" accept=".xlsx,.xls,.csv"></label>
+    <div id="bkCfg" hidden>
+      <div class="okmsg" id="bkInfo"></div>
+      <fieldset id="bkAccBox" hidden>
+        <legend>Conti e carte da importare</legend>
+        <div class="bkacc" id="bkAcc"></div>
+        <p class="help">Lascia senza spunta le carte di credito: nel conto c'è già l'addebito mensile della carta, che comprende quelle spese.</p>
+      </fieldset>
+      <label class="chk"><input type="checkbox" id="bkPend" checked> Salta i movimenti non ancora contabilizzati</label>
+      <fieldset id="ruleBox">
+        <legend>Regole di categoria</legend>
+        <p class="help">Se la descrizione del movimento contiene il testo, la categoria viene messa da sola. Esempio: <em>ENEL</em> → <em>Energia Elettrica</em>. Il pulsante “＋ regola” compila questo modulo partendo dal movimento.</p>
+        <div class="ruleform">
+          <label>Se la descrizione contiene<input id="rlTxt" type="text" placeholder="es. ENEL"></label>
+          <label>Categoria<select id="rlCatSel" class="catsel"></select><input id="rlCat" placeholder="Scrivi la nuova categoria"></label>
+          <button class="btn" id="rlAdd" type="button">Aggiungi regola</button>
+        </div>
+        <div class="msg" id="rlMsg"></div>
+        <div class="rules" id="rlList"></div>
+      </fieldset>
+      <div class="help" id="bkStats"></div>
+      <div class="prevbox" style="max-height:420px"><table id="bkPrev"><thead><tr><th></th><th>Data</th><th>Descrizione</th><th class="num">Importo</th><th>Categoria</th><th>Esito</th></tr></thead><tbody id="bkBody"></tbody></table></div>
+    </div>
+    <div class="msg" id="bkMsg"></div>
+    <div class="okmsg" id="bkOk"></div>
+    <div class="formbar"><span></span><div class="r">
+      <button class="btn" id="bkClose" type="button">Chiudi</button>
+      <button class="btn primary" id="bkGo" type="button" disabled>Importa</button>
+    </div></div>
+  </div>
+</dialog>
+
 <!-- Importazione Excel -->
 <dialog id="impDlg" class="wide">
   <div class="dbody">
@@ -604,7 +927,7 @@ tr.det td{background:var(--bg);padding:8px 12px 12px}
 <dialog id="wipeDlg">
   <div class="dbody">
     <h2>Cancella tutti i dati</h2>
-    <p>Verranno eliminati tutti i <strong id="wipeN">0</strong> movimenti salvati in questo browser. Prima di procedere conviene salvare un backup dal Menu.</p>
+    <p>Verranno eliminati tutti i <strong id="wipeN">0</strong> movimenti salvati in questo browser. Prima di procedere conviene salvare un backup da <em>Altro</em>.</p>
     <label>Per confermare scrivi <strong>CANCELLA</strong><input id="wipeTxt" type="text" autocomplete="off"></label>
     <div class="formbar"><span></span><div class="r">
       <button class="btn" id="wipeNo" type="button">Annulla</button>
@@ -648,19 +971,21 @@ tr.det td{background:var(--bg);padding:8px 12px 12px}
 <dialog id="guideDlg" class="wide">
   <div class="dbody guide">
     <h2>Guida</h2>
+    <h3>Muoversi nel programma</h3>
+    <p>La barra di navigazione è a sinistra sul computer e in basso sul telefono. Il pulsante <em>+</em> aggiunge un movimento; <em>Registro</em>, <em>Banca</em>, <em>Scadenze</em> e <em>Previsione</em> aprono le quattro pagine; <em>Altro</em> apre il menu con importazioni, esportazione, backup, aspetto e guida.</p>
+    <h3>Aspetto chiaro o scuro</h3>
+    <p>In <em>Altro</em>, alla riga <em>Aspetto</em>, scegli <em>Auto</em> (segue l'impostazione chiaro/scuro del Mac e cambia da solo insieme a lui), <em>Chiaro</em> oppure <em>Scuro</em>. La scelta viene ricordata. La stampa esce sempre su sfondo bianco.</p>
     <h3>Dove sono i dati</h3>
     <p><strong>Versione online.</strong> Su internet c'è solo il programma, vuoto. I movimenti, le spese ricorrenti e i documenti che inserisci sono salvati nella memoria del browser di questo dispositivo e non vengono inviati a nessuno, nemmeno a GitHub, che ospita il programma.</p>
     <ul>
       <li>Ogni dispositivo e ogni browser ha i suoi dati: quello che inserisci sul Mac non compare sull'iPhone e viceversa. Per passare i dati da un dispositivo all'altro usa <em>Salva backup</em> e poi <em>Ripristina da backup</em>.</li>
       <li>Gestione Chioggia e Gestione Villaguattera hanno memorie separate: i dati dell'una non compaiono mai nell'altra.</li>
-      <li>Per portare qui i dati della versione che usavi sul Mac (il file .html): da quella fai Menu → <em>Salva backup</em>, poi qui Menu → <em>Ripristina da backup</em> e scegli il file. Va fatto una volta sola.</li>
+      <li>Per portare qui i dati della versione che usavi sul Mac (il file .html): da quella fai Altro → <em>Salva backup</em>, poi qui Altro → <em>Ripristina da backup</em> e scegli il file. Va fatto una volta sola.</li>
       <li>Se cancelli i dati di navigazione del browser, i dati del programma si cancellano. Fai backup spesso e tienili, per esempio, su Google Drive.</li>
     </ul>
-    <h3>Aspetto: chiaro, scuro o automatico</h3>
-    <p>Nel Menu, alla voce <em>Aspetto</em>, scegli <em>Chiaro</em>, <em>Scuro</em> oppure <em>Automatico</em>, che segue l'impostazione del Mac o dell'iPhone (chiaro di giorno, scuro di sera se l'hai impostato così). La scelta viene ricordata su questo dispositivo.</p>
     <h3>Gestire le categorie</h3>
     <ul>
-      <li>Menu → <em>Gestisci categorie…</em> mostra tutte le categorie, con quanti movimenti e spese ricorrenti le usano e la data dell'ultimo movimento.</li>
+      <li>Altro → <em>Gestisci categorie…</em> mostra tutte le categorie, con quanti movimenti e spese ricorrenti le usano e la data dell'ultimo movimento.</li>
       <li><strong>Rinomina</strong>: cambia il nome della categoria in tutti i movimenti e nelle spese ricorrenti. Se scrivi il nome di una categoria che esiste già, le due vengono unite.</li>
       <li><strong>Unisci in…</strong>: sposta tutti i movimenti di una categoria in un'altra; la prima sparisce. Le categorie quasi uguali (per esempio “Luce” e “luce”) sono segnalate con ⚠ e hanno il pulsante per unirle con un clic.</li>
       <li><strong>Nascondi</strong>: la categoria non compare più nel menu del nuovo movimento e delle spese ricorrenti. Nel filtro del registro resta in fondo, sotto “Categorie nascoste”, così puoi ancora ritrovare i movimenti vecchi, che continuano a contare nei totali. Con <em>Mostra nei menu</em> torna visibile.</li>
@@ -668,35 +993,35 @@ tr.det td{background:var(--bg);padding:8px 12px 12px}
     </ul>
     <h3>Documenti allegati (PDF, ricevute, foto)</h3>
     <ul>
-      <li><strong>Allegare.</strong> Apri un movimento (o <em>+ Nuovo movimento</em>), premi <em>+ Allega documento…</em> e scegli uno o più file: PDF di un versamento, fattura, ricevuta, foto o scansione. Puoi anche trascinare i file dal Finder dentro la finestra del movimento. I documenti vengono salvati quando premi <em>Salva</em>; con <em>✕ Togli</em> ne togli uno.</li>
+      <li><strong>Allegare.</strong> Apri un movimento (o <em>+</em>), premi <em>+ Allega documento…</em> e scegli uno o più file: PDF di un versamento, fattura, ricevuta, foto o scansione. Puoi anche trascinare i file dal Finder dentro la finestra del movimento. I documenti vengono salvati quando premi <em>Salva</em>; con <em>✕ Togli</em> ne togli uno.</li>
       <li><strong>Ritrovarli.</strong> Nel registro i movimenti con documenti hanno l'etichetta <em>📎</em>: cliccala per aprire subito il documento (o l'elenco, se sono più d'uno). Nel filtro degli stati c'è <em>Con documenti allegati</em>, e la ricerca del registro trova anche il nome del file.</li>
-      <li><strong>Archivio.</strong> Il pulsante <em>📎 Documenti</em> in alto (o Menu → <em>Documenti allegati…</em>) mostra tutti i documenti con data, movimento e importo. Puoi cercare per nome del file, categoria o descrizione e filtrare per anno. Per ogni documento: <em>Apri</em> (PDF e foto si aprono in una nuova scheda del browser), <em>Scarica</em> (salva una copia sul Mac) e <em>Movimento</em> (apre la scheda del movimento).</li>
+      <li><strong>Archivio.</strong> Il pulsante <em>📎 Documenti</em> in alto (o Altro → <em>Documenti allegati…</em>) mostra tutti i documenti con data, movimento e importo. Puoi cercare per nome del file, categoria o descrizione e filtrare per anno. Per ogni documento: <em>Apri</em> (PDF e foto si aprono in una nuova scheda del browser), <em>Scarica</em> (salva una copia sul Mac) e <em>Movimento</em> (apre la scheda del movimento).</li>
       <li><strong>Dove sono.</strong> Come i movimenti, i documenti restano solo nella memoria del browser di questo computer. Se elimini un movimento vengono eliminati anche i suoi documenti; <em>Cancella tutti i dati</em> elimina anche tutti i documenti.</li>
       <li><strong>Backup.</strong> Il backup .json contiene anche i documenti, quindi diventa più grande (circa un terzo in più della dimensione dei file allegati). <em>Ripristina da backup</em> rimette movimenti e documenti. Un backup fatto prima di questa versione non contiene documenti: ripristinandolo, i documenti attuali vengono mantenuti.</li>
       <li><strong>Esporta in Excel</strong> riporta in una colonna i nomi dei documenti allegati.</li>
     </ul>
     <h3>Backup automatico</h3>
     <ul>
-      <li><strong>Attivarlo.</strong> Menu → <em>Backup automatico…</em>, spunta <em>Fai il backup automatico</em> e scegli la cartella di destinazione, per esempio una cartella “Backup Villaguattera” dentro Google Drive (nel Finder: <em>Google Drive → Il mio Drive</em>). Usa una cartella diversa per ogni programma.</li>
-      <li><strong>Quando salva.</strong> Circa un minuto dopo ogni modifica (movimenti, spese ricorrenti, documenti) e quando passi a un'altra finestra. La copia contiene tutto, documenti compresi, come <em>Salva backup</em>.</li>
+      <li><strong>Attivarlo.</strong> Altro → <em>Backup automatico…</em>, spunta <em>Fai il backup automatico</em> e scegli la cartella di destinazione, per esempio una cartella “Backup Villaguattera” dentro Google Drive (nel Finder: <em>Google Drive → Il mio Drive</em>). Usa una cartella diversa per ogni programma.</li>
+      <li><strong>Quando salva.</strong> Circa un minuto dopo ogni modifica (movimenti, spese ricorrenti, documenti) e quando passi a un'altra finestra. La copia contiene tutto, documenti e pagina Banca compresi, come <em>Salva backup</em>.</li>
       <li><strong>Quali file.</strong> Un file per ogni giorno, <code>villaguattera-backup-automatico-AAAA-MM-GG.json</code>, aggiornato durante la giornata. Quelli più vecchi di 30 giorni vengono cancellati da soli; i backup fatti a mano non vengono mai toccati. Se il registro è vuoto (per esempio dopo <em>Cancella tutti i dati</em>) non viene salvato nulla, così non si perde l'ultimo backup buono.</li>
       <li><strong>Sotto il titolo</strong> una riga dice se il backup automatico è attivo e quando è stato fatto l'ultimo. Se il browser chiede di nuovo il permesso per la cartella compare <em>Riattiva</em>: premilo e conferma. Quando Chrome chiede il permesso, scegli <em>Consenti a ogni visita</em>, così non lo chiede più.</li>
-      <li><strong>Ripristinare.</strong> Menu → <em>Ripristina da backup</em> e scegli il file del giorno che ti serve nella cartella dei backup automatici.</li>
+      <li><strong>Ripristinare.</strong> Altro → <em>Ripristina da backup</em> e scegli il file del giorno che ti serve nella cartella dei backup automatici.</li>
       <li>Funziona con Chrome (o Edge) sul Mac. Su iPhone e iPad, e con Safari o Firefox, usa <em>Salva backup</em>.</li>
     </ul>
     <h3>Backup</h3>
-    <p>Dal Menu, <em>Salva backup (.json)</em> salva un file con tutti i movimenti. Il nome contiene data e ora (es. <code>villaguattera-backup-2026-10-26_182305.json</code>), così i backup non si sovrascrivono. Fallo spesso, in particolare dopo un'importazione e prima di svuotare la cache del browser.</p>
+    <p>Da <em>Altro</em>, <em>Salva backup (.json)</em> salva un file con tutti i movimenti. Il nome contiene data e ora (es. <code>villaguattera-backup-2026-10-26_182305.json</code>), così i backup non si sovrascrivono. Fallo spesso, in particolare dopo un'importazione e prima di svuotare la cache del browser.</p>
     <ul>
       <li><strong>Ti chiede sempre dove salvare.</strong> A ogni backup si apre la finestra <em>Salva</em> del Mac, già posizionata nella cartella dell'ultimo backup e con il nome del file già proposto. Puoi confermare con Invio, oppure scegliere un'altra cartella e cambiare il nome.</li>
       <li><strong>La posizione viene ricordata.</strong> Se scegli un'altra cartella, la volta dopo la finestra si apre lì. Lo stesso vale, separatamente, per i file Excel esportati (registro e previsione).</li>
-      <li>Menu → <em>Backup precedenti…</em> mostra l'elenco di tutti i backup fatti, con data, nome del file e numero di movimenti. Da lì puoi ripristinarne uno con un clic, se il file non è stato spostato o rinominato.</li>
+      <li>Altro → <em>Backup precedenti…</em> mostra l'elenco di tutti i backup fatti, con data, nome del file e numero di movimenti. Da lì puoi ripristinarne uno con un clic, se il file non è stato spostato o rinominato.</li>
       <li><em>Ripristina da backup…</em> apre la finestra di scelta nella cartella dell'ultimo backup. Il ripristino sostituisce i dati attuali, dopo una conferma.</li>
       <li>Il browser, per sicurezza, fa conoscere al programma solo il nome del file e non il percorso completo.</li>
       <li>La finestra <em>Salva</em> funziona con Chrome ed Edge. Safari e Firefox non lo permettono e mettono il file nella cartella Download. In Safari puoi farti chiedere comunque dove salvare: Safari → Impostazioni → Generali → <em>Posizione file scaricati</em> → <em>Chiedi per ogni download</em>. Questa impostazione vale per tutti i download di Safari.</li>
     </ul>
     <h3>Importare l'Excel</h3>
     <ul>
-      <li>Menu → <em>Importa da Excel</em>, poi scegli il file.</li>
+      <li>Altro → <em>Importa da Excel</em>, poi scegli il file.</li>
       <li>Indica il foglio e la riga che contiene le intestazioni delle colonne. Il programma prova a riconoscerle da solo, ma controlla sempre.</li>
       <li>Per gli importi scegli tra <em>due colonne</em> (Entrate e Uscite) e <em>una colonna</em> (con il tipo preso da un'altra colonna, dal segno, oppure tutte entrate o tutte uscite, utile se ogni foglio contiene un solo tipo).</li>
       <li>Le righe senza data prendono l'anno indicato nella casella "Anno per le righe senza data". Se il nome del foglio contiene un anno, la casella si compila da sola.</li>
@@ -713,23 +1038,47 @@ tr.det td{background:var(--bg);padding:8px 12px 12px}
       <li>Con <em>Aggiungi ai dati</em>, i movimenti già presenti (stesso tipo, importo, data, voce e descrizione) non vengono aggiunti una seconda volta: puoi reimportare il file aggiornato senza creare doppioni. Questo vale anche per l'importazione di un foglio alla volta.</li>
       <li>Se preferisci il metodo vecchio, scegli <em>Un foglio alla volta</em>.</li>
     </ul>
+    <h3>Registro e Banca: due pagine separate</h3>
+    <p>Il <em>Registro</em> contiene solo le voci che inserisci o importi tu. La pagina <em>Banca</em> mostra i movimenti del conto, giorno per giorno. Riepilogo, Scadenze, Previsione ed esportazione Excel usano <strong>solo il Registro</strong>: i movimenti della banca non li cambiano finché non lo decidi tu.</p>
+    <ul>
+      <li><strong>Mese</strong>: con ‹ e › cambi mese, con <em>Tutti i mesi</em> li vedi insieme. Puoi cercare e filtrare.</li>
+      <li><strong>Categoria</strong>: fai clic su un movimento e scegli la categoria. Con la spunta <em>Usa questa categoria anche per i movimenti simili</em> crei una regola, che vale anche per le prossime letture. In <em>Regole di categoria</em> vedi i movimenti da classificare raggruppati per nome e gestisci le regole.</li>
+      <li><strong>“nel registro”</strong>: compare quando la stessa spesa c'è già nel registro, con lo stesso importo e una data entro 3 giorni.</li>
+      <li><strong>Porta nel registro</strong>: copia il movimento nel registro, dove comincia a contare nei totali. Serve prima una categoria. In Banca il movimento resta.</li>
+      <li><strong>“forse la prevista…”</strong>: il movimento somiglia a una spesa prevista (importo quasi uguale, data entro 25 giorni). Aprilo e conferma, se è giusto: la prevista diventa pagata con data e importo veri.</li>
+      <li><strong>Seleziona più voci</strong>: cambia categoria a più movimenti insieme, o li porta tutti nel registro.</li>
+      <li><strong>Togli dalla banca</strong>: nasconde un movimento che non ti interessa. Non torna con le letture successive.</li>
+      <li><strong>Importa Excel</strong>: aggiunge alla pagina Banca un file esportato dalla tua banca (<em>Conto → Movimenti → Esporta → Excel</em>), utile per i periodi più vecchi. Prima di importare vedi l'anteprima.</li>
+      <li>Dopo ogni operazione compare <em>Annulla</em>. Il backup comprende anche la Banca e le regole.</li>
+    </ul>
+    <h3>Collegare la banca in sola lettura</h3>
+    <p>Il collegamento passa da <em>Enable Banking</em>, un intermediario autorizzato: i movimenti transitano da loro e arrivano in un file su questo Mac. Il programma <em>Aggiorna banca</em> legge soltanto saldo e movimenti e non contiene funzioni di pagamento. La password della banca la scrivi solo sul sito o nell'app della tua banca.</p>
+    <ul>
+      <li><strong>1. Iscrizione</strong>: su <em>enablebanking.com</em> crea un account e apri <em>API Applications</em>. Aggiungi un'applicazione con ambiente <em>Production</em> e la chiave generata nel browser. In <em>Allowed Redirect URLs</em> scrivi esattamente <strong>https://localhost/villaguattera</strong>. Per privacy e condizioni puoi mettere https://localhost/. Alla conferma si scarica un file <strong>.pem</strong>: è la tua chiave segreta, non darla a nessuno.</li>
+      <li><strong>2. Collegare il conto</strong>: nella stessa pagina premi <em>Activate by linking accounts</em>, scegli la tua banca e conferma con l'app. L'applicazione deve diventare <em>Active</em>.</li>
+      <li><strong>3. Prima volta sul Mac</strong>: apri <em>Terminale</em>, scrivi <strong>perl</strong> e uno spazio, trascina nella finestra il file <em>Collega banca.pl</em> e premi Invio. Segui le domande: trascini il file .pem, confermi con la tua banca e copi l'indirizzo della pagina finale, quella che non si apre.</li>
+      <li><strong>4. Le volte dopo</strong>: nella tua cartella Inizio apri <em>Villaguattera Banca</em> e fai doppio clic su <em>Aggiorna banca</em>. Poi nella pagina <em>Banca</em> premi <em>Aggiorna dalla banca</em>. La prima volta scegli il file <em>movimenti-banca.json</em>, poi viene ricordato (con Chrome, Edge e Comet).</li>
+      <li><strong>Periodo</strong>: vengono letti gli ultimi 88 giorni. Per periodi più vecchi usa l'esportazione Excel della tua banca. I movimenti già presenti vengono saltati, anche se erano arrivati dall'Excel. Quelli che togli dalla pagina Banca non tornano.</li>
+      <li><strong>Limiti</strong>: la banca permette poche letture al giorno e il consenso va rinnovato di solito ogni 180 giorni. Quando scade, <em>Aggiorna banca</em> te lo richiede.</li>
+      <li><strong>Scollegare</strong>: doppio clic su <em>Scollega banca</em> nella stessa cartella. Revoca il consenso e cancella la chiave e il file dei movimenti da questo Mac. I movimenti già presenti nella pagina Banca e nel registro restano.</li>
+    </ul>
     <h3>Uso quotidiano</h3>
-    <p>Con <em>+ Nuovo movimento</em> aggiungi una voce. Fai clic su una riga per modificarla o eliminarla. In alto scegli l'anno, nel registro filtri per tipo, categoria e stato. Le voci <em>previste</em> non entrano nel saldo e sono sommate a parte.</p>
+    <p>Con <em>+</em> aggiungi una voce. Fai clic su una riga per modificarla o eliminarla. In alto scegli l'anno, nel registro filtri per tipo, categoria e stato. Le voci <em>previste</em> non entrano nel saldo e sono sommate a parte.</p>
     <p>Il campo <em>Categoria</em> (nel nuovo movimento, nelle spese ricorrenti e nella scheda di una voce dello Scadenzario) è un elenco con le categorie già usate, quelle delle ricorrenti e quelle fisse (<em>Energia Elettrica</em>). Per crearne una nuova scegli la prima voce dell'elenco, <em>➕ Nuova categoria…</em>, e scrivi il nome nella casella che compare: dal salvataggio in poi la trovi nell'elenco insieme alle altre.</p>
     <h3>Spese pagate con carta di credito</h3>
     <p>Una spesa pagata con la carta compare sia come spesa singola sia dentro l'addebito mensile della carta (categoria <em>CARTA CREDITO</em>). Per non contarla due volte, il programma conta solo l'addebito della carta.</p>
     <ul>
       <li>Per un singolo movimento: aprilo e spunta <em>Pagata con carta di credito</em> (la casella c'è solo per le uscite).</li>
-      <li>Per una categoria intera: Menu → <em>Spese pagate con carta…</em> e spunta le voci che paghi sempre con la carta. La regola vale solo negli anni in cui nel registro c'è l'addebito della carta e negli anni successivi, così le spese degli anni senza carta restano contate. Puoi sempre fare un'eccezione aprendo il singolo movimento e togliendo la spunta.</li>
+      <li>Per una categoria intera: Altro → <em>Spese pagate con carta…</em> e spunta le voci che paghi sempre con la carta. La regola vale solo negli anni in cui nel registro c'è l'addebito della carta e negli anni successivi, così le spese degli anni senza carta restano contate. Puoi sempre fare un'eccezione aprendo il singolo movimento e togliendo la spunta.</li>
       <li>I movimenti pagati con carta restano nel registro con l'etichetta <em>carta</em> e l'importo barrato. Non entrano nelle caselle in alto, nel saldo, nel grafico per categoria, nella previsione e nella stima. Nel registro li trovi con il filtro Stato → <em>Pagate con carta</em>.</li>
       <li>Nella previsione l'addebito della carta viene stimato dalla sua media, che comprende già tutti gli acquisti fatti con la carta. Non inserire tra le ricorrenti una spesa che paghi con la carta.</li>
       <li>Le categorie scelte finiscono anche nel backup .json e nell'Excel esportato (colonna <em>Con carta</em>).</li>
     </ul>
     <h3>Scadenzario delle uscite</h3>
-    <p>Con il pulsante <em>🗓 Scadenze</em> in alto (o Menu → <em>Scadenzario delle uscite</em>) vedi a colpo d'occhio tutte le uscite future, voce per voce e mese per mese. Ripremi il pulsante, che diventa <em>← Registro</em>, per tornare ai movimenti.</p>
+    <p>Con il pulsante <em>Scadenze</em> della barra (o Altro → <em>Scadenzario delle uscite</em>) vedi a colpo d'occhio tutte le uscite future, voce per voce e mese per mese. Ripremi il pulsante, che diventa <em>← Registro</em>, per tornare ai movimenti.</p>
     <ul>
-      <li><strong>Da dove vengono le voci.</strong> Le uscite <em>previste</em> del registro (con la loro data) e le <em>ricorrenti</em> della pagina 📅 Previsione sono le uscite <em>certe</em>. Le <em>ipotetiche</em> sono la media dello stesso mese negli anni passati, calcolata come nella Previsione (con le stesse categorie escluse): servono a ricordare le spese che tornano ogni anno ma che non hai ancora inserito.</li>
-      <li><strong>Giorno di scadenza delle ricorrenti.</strong> Nella pagina 📅 Previsione, per ogni spesa ricorrente puoi indicare il <em>Giorno di scadenza</em> (es. 5 per una rata che si paga il 5 del mese). Con il giorno la voce compare con la data; senza, compare come “nel mese”. Se il mese è più corto (es. giorno 31 a febbraio) si usa l'ultimo giorno del mese.</li>
+      <li><strong>Da dove vengono le voci.</strong> Le uscite <em>previste</em> del registro (con la loro data) e le <em>ricorrenti</em> della pagina Previsione sono le uscite <em>certe</em>. Le <em>ipotetiche</em> sono la media dello stesso mese negli anni passati, calcolata come nella Previsione (con le stesse categorie escluse): servono a ricordare le spese che tornano ogni anno ma che non hai ancora inserito.</li>
+      <li><strong>Giorno di scadenza delle ricorrenti.</strong> Nella pagina Previsione, per ogni spesa ricorrente puoi indicare il <em>Giorno di scadenza</em> (es. 5 per una rata che si paga il 5 del mese). Con il giorno la voce compare con la data; senza, compare come “nel mese”. Se il mese è più corto (es. giorno 31 a febbraio) si usa l'ultimo giorno del mese.</li>
       <li><strong>In alto</strong> trovi quanto è scaduto e non ancora pagato, quanto scade nei prossimi 7 e 30 giorni, il totale delle uscite certe del periodo e il totale con le ipotetiche.</li>
       <li><strong>Prossime scadenze</strong>: le voci scadute, quelle dei prossimi 30 giorni e le ricorrenti del mese in corso senza giorno.</li>
       <li><strong>Spese importanti in arrivo</strong>: tutte le voci, anche ipotetiche, da una certa cifra in su, tranne le ricorrenti di ogni mese (rate, bollette mensili) che sono già note (scegli la soglia in <em>Spese importanti da</em>; lascia vuoto per nasconderle). Sono evidenziate con ⚠ anche nei mesi.</li>
@@ -748,7 +1097,7 @@ tr.det td{background:var(--bg);padding:8px 12px 12px}
       <li>Le scelte della pagina (mesi, soglia, ipotetiche) restano salvate nel browser; i giorni di scadenza e le ricorrenti pagate finiscono nel backup .json insieme alle ricorrenti.</li>
     </ul>
     <h3>Previsione delle spese</h3>
-    <p>Con il pulsante <em>📅 Previsione</em> in alto (o Menu → <em>Previsione spese mese per mese</em>) si apre la pagina della previsione. Ripremi il pulsante, che diventa <em>← Registro</em>, per tornare ai movimenti.</p>
+    <p>Con il pulsante <em>Previsione</em> della barra (o Altro → <em>Previsione spese mese per mese</em>) si apre la pagina della previsione. Ripremi il pulsante, che diventa <em>← Registro</em>, per tornare ai movimenti.</p>
     <ul>
       <li>Scegli <em>Dal mese</em> e <em>Quanti mesi</em> vuoi vedere (da 6 a 36). Se lasci vuoto il campo del mese, la previsione parte dal mese in corso.</li>
       <li>Per ogni mese la spesa è la somma di tre parti, che nel grafico hanno colori diversi:
@@ -798,7 +1147,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 (() => {
   const KEY = 'gestione-villaguattera-v1';
   const $ = s => document.querySelector(s);
-  const eur = new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR'});
+  const eur = new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR',useGrouping:'always'});
   const fmtD = iso => iso ? iso.slice(8,10)+'/'+iso.slice(5,7)+'/'+iso.slice(0,4) : '—';
   const esc = s => String(s ?? '').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const yearOf = iso => iso ? iso.slice(0,4) : '';
@@ -806,13 +1155,23 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
   // ---------- storage
   let rows = [], storageOk = true;
+  let bankRows = [], bankInfo = {};   // movimenti della banca: archivio a parte, non entrano nel registro
+  const BKEY = KEY + '-banca', BIKEY = KEY + '-banca-info';
   function load(){
     try { const raw = localStorage.getItem(KEY); rows = raw ? JSON.parse(raw) : []; if(!Array.isArray(rows)) rows=[]; }
     catch(e){ storageOk = false; rows = []; }
+    try { const b = JSON.parse(localStorage.getItem(BKEY) || '[]'); bankRows = Array.isArray(b) ? b : []; bankInfo = JSON.parse(localStorage.getItem(BIKEY) || '{}') || {}; } catch(e){}
+    const n = splitBank(); if(n && save()) setTimeout(() => showOk(`${n} movimenti della banca spostati nella nuova pagina Banca. Il registro contiene di nuovo solo le tue voci.`), 0);
+  }
+  // i movimenti letti dalla banca che erano finiti nel registro passano nell'archivio della banca
+  function splitBank(){
+    const mv = rows.filter(r => r.banca && !r.inReg && String(r.bankKey || '').startsWith('eb:')); if(!mv.length) return 0;
+    const have = new Set(bankRows.map(r => r.bankKey)); mv.forEach(r => { if(!have.has(r.bankKey)) bankRows.push(r); });
+    const s = new Set(mv); rows = rows.filter(r => !s.has(r)); return mv.length;
   }
   function save(){ autoMark();
-    try { localStorage.setItem(KEY, JSON.stringify(rows)); return true; }
-    catch(e){ storageOk = false; showBanner('Il browser non permette di salvare i dati in modo permanente. Usa Menu → Salva backup prima di chiudere.'); return false; }
+    try { localStorage.setItem(BKEY, JSON.stringify(bankRows)); localStorage.setItem(BIKEY, JSON.stringify(bankInfo)); localStorage.setItem(KEY, JSON.stringify(rows)); return true; }
+    catch(e){ storageOk = false; showBanner('Il browser non permette di salvare i dati in modo permanente. Usa Altro → Salva backup prima di chiudere.'); return false; }
   }
   function showBanner(t){ $('#banner').hidden = !t; $('#banner').textContent = t||''; }
 
@@ -864,8 +1223,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     const ver = R.filter(r=>r.stato==='da verificare');
     const saldo = ent-usc;
     $('#summary').innerHTML = `
-      <div class="tile"><span class="lab">Entrate</span><span class="val in">${eur.format(ent)}</span><span class="hint">${R.filter(r=>r.tipo==='entrata').length} voci</span></div>
-      <div class="tile"><span class="lab">Uscite</span><span class="val out">${eur.format(usc)}</span><span class="hint">${R.filter(r=>r.tipo==='uscita'&&r.stato!=='previsto').length} voci già sostenute${nCarta?` · ${nCarta} pagate con carta non contate`:''}</span></div>
+      <div class="tile t-in"><span class="lab">Entrate</span><span class="val in">${eur.format(ent)}</span><span class="hint">${R.filter(r=>r.tipo==='entrata').length} voci</span></div>
+      <div class="tile t-out"><span class="lab">Uscite</span><span class="val out">${eur.format(usc)}</span><span class="hint">${R.filter(r=>r.tipo==='uscita'&&r.stato!=='previsto').length} voci già sostenute${nCarta?` · ${nCarta} pagate con carta non contate`:''}</span></div>
       <div class="tile"><span class="lab">Saldo</span><span class="val ${saldo>=0?'in':'out'}">${eur.format(saldo)}</span><span class="hint">entrate meno uscite</span></div>
       <div class="tile"><span class="lab">Previste</span><span class="val">${eur.format(prev)}</span><span class="hint">uscite non ancora pagate</span></div>
       <div class="tile"><span class="lab">Da verificare</span><span class="val">${ver.length}</span><span class="hint">${ver.length?'voci da controllare':'tutto in ordine'}</span></div>`;
@@ -890,7 +1249,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     return allCatsAll().filter(c=>!catHidden.includes(c));
   }
   function allCatsAll(){
-    return [...new Set(CAT_FISSE.concat(rows.map(r=>r.categoria)).concat((typeof ric!=='undefined'?ric:[]).map(r=>r.categoria)).filter(c=>c && c!=='(senza categoria)'))].sort((a,b)=>a.localeCompare(b,'it'));
+    return [...new Set(CAT_FISSE.concat(rows.map(r=>r.categoria), bankRows.map(r=>r.categoria==='Da classificare'?'':r.categoria)).concat((typeof ric!=='undefined'?ric:[]).map(r=>r.categoria)).filter(c=>c && c!=='(senza categoria)'))].sort((a,b)=>a.localeCompare(b,'it'));
   }
   function syncCatSel(id){
     const inp = $('#'+id), sel = $('#'+id+'Sel'); if(!inp || !sel) return;
@@ -900,7 +1259,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     else if(cats.includes(v)){ sel.value = v; inp.hidden = true; }
     else { sel.value = NEWCAT; inp.hidden = false; }
   }
-  ['iCat','rCat','jCat'].forEach(id=>{
+  ['iCat','rCat','jCat','rlCat','mCatB','bdCat'].forEach(id=>{
     const sel = $('#'+id+'Sel'), inp = $('#'+id);
     sel.addEventListener('change', ()=>{
       if(sel.value===NEWCAT){ inp.value=''; inp.hidden=false; inp.focus(); }
@@ -935,7 +1294,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     const tot = R.filter(conta).reduce((a,r)=>a+(r.tipo==='uscita'?-1:1)*(+r.importo||0),0);
     const nc = R.filter(isCarta).length;
     $('#count').textContent = R.length ? `${R.length} movimenti mostrati · saldo della selezione ${eur.format(tot)}${nc?` (esclusi ${nc} pagati con carta)`:''}` : '';
-    if(!R.length){ $('#tbody').innerHTML = `<tr><td colspan="5" class="empty">${rows.length?'Nessun movimento corrisponde ai filtri.':'Ancora nessun movimento. Importa il tuo Excel dal Menu oppure aggiungi una voce con “+ Nuovo movimento”.'}</td></tr>`; return; }
+    if(!R.length){ $('#tbody').innerHTML = `<tr><td colspan="5" class="empty">${rows.length?'Nessun movimento corrisponde ai filtri.':'Ancora nessun movimento. Importa il tuo Excel da “Altro” oppure aggiungi una voce con il pulsante “+”.'}</td></tr>`; return; }
     $('#tbody').innerHTML = R.map(r=>`<tr data-id="${esc(r.id)}" tabindex="0"${isCarta(r)?' class="incarta" title="Pagata con carta: già compresa nell\'addebito della carta, non contata"':''}>
       <td class="date">${fmtD(r.data)}</td>
       <td class="c-cat"><div class="cat">${esc(r.categoria||'(senza categoria)')}</div>${(r.allegati||[]).length?`<button type="button" class="clip" data-clip="${esc(r.id)}" title="${esc(r.allegati.length===1?'Apri: '+r.allegati[0].name:r.allegati.map(d=>d.name).join(' · '))}">📎 ${r.allegati.length===1?'1 documento':r.allegati.length+' documenti'}</button>`:''}${r.descrizione?`<div class="desc">${esc(r.descrizione)}</div>`:''}${r.note?`<div class="note">${esc(r.note)}</div>`:''}</td>
@@ -944,7 +1303,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       <td class="num ${r.tipo==='entrata'?'amt-in':''}">${r.importo==null?'—':(r.tipo==='uscita'?'−':'+')+eur.format(Math.abs(+r.importo))}</td>
     </tr>`).join('');
   }
-  function renderAll(){ calcCardYears(); renderSeg(); renderCats(); renderSummary(); renderBars(); renderTable(); if(!$('#fcView').hidden){ renderForecast(); renderRic(); } if(!$('#scView').hidden) renderSc(); renderScAlert(); }
+  function renderAll(){ calcCardYears(); renderSeg(); renderCats(); renderSummary(); renderBars(); renderTable(); if(!$('#fcView').hidden){ renderForecast(); renderRic(); } if(!$('#scView').hidden) renderSc(); renderScAlert(); if(!$('#bankView').hidden) renderBankView(); }
 
   // ---------- number / date parsing
   function parseNum(v){
@@ -1112,13 +1471,14 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     const m = new Map();
     const get = c => { if(!m.has(c)) m.set(c, {mov:0, ric:0, ultimo:''}); return m.get(c); };
     allCatsAll().forEach(get);
-    rows.forEach(r=>{ const c = r.categoria; if(!c || c==='(senza categoria)') return; const x = get(c); x.mov++; if(r.data && r.data > x.ultimo) x.ultimo = r.data; });
+    rows.concat(bankRows).forEach(r=>{ const c = r.categoria; if(!c || c==='(senza categoria)' || (r.banca && !r.inReg && c===UNCAT)) return; const x = get(c); x.mov++; if(r.data && r.data > x.ultimo) x.ultimo = r.data; });
     ric.forEach(r=>{ if(r.categoria) get(r.categoria).ric++; });
     return m;
   }
   function renameCat(a, b){
     let n = 0;
-    rows.forEach(r=>{ if(r.categoria===a){ r.categoria = b; n++; } });
+    rows.concat(bankRows).forEach(r=>{ if(r.categoria===a){ r.categoria = b; n++; } });
+    if(bankRules.some(r=>r.categoria===a)){ bankRules.forEach(r=>{ if(r.categoria===a) r.categoria = b; }); saveRules(); }
     ric.forEach(r=>{ if(r.categoria===a) r.categoria = b; });
     const swap = list => [...new Set(list.map(x=>x===a ? b : x))];
     if(catCarta.includes(a)){ catCarta = swap(catCarta); saveCatCarta(); }
@@ -1178,17 +1538,6 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   $('#catBody').addEventListener('change', e=>{ const sel = e.target.closest('select[data-ca="merge"]'); if(sel && sel.value) doMerge(renderCatsDlg.cats[+sel.dataset.i], sel.value); });
   $('#catBody').addEventListener('keydown', e=>{ if(e.target.id==='catNew'){ if(e.key==='Enter'){ e.preventDefault(); const i = renderCatsDlg.cats.indexOf(catEdit); doRename(catEdit); } else if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); catEdit = null; renderCatsDlg(); } } });
   $('#catClose').onclick = () => $('#catDlg').close();
-
-  // ---------- aspetto: chiaro, scuro o automatico
-  const TEMAKEY = 'gestione-villaguattera-tema';
-  function getTema(){ try{ const t = localStorage.getItem(TEMAKEY); return t==='light'||t==='dark' ? t : 'auto'; }catch(e){ return 'auto'; } }
-  function setTema(t){
-    try{ if(t==='auto') localStorage.removeItem(TEMAKEY); else localStorage.setItem(TEMAKEY, t); }catch(e){}
-    if(t==='auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', t);
-    document.querySelectorAll('[data-tema]').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.tema===t)));
-  }
-  setTema(getTema());
-  document.querySelector('.menutema').addEventListener('click', e=>{ const b = e.target.closest('button[data-tema]'); if(b){ e.stopPropagation(); setTema(b.dataset.tema); } });
 
   // ---------- edit form
   function openForm(r){
@@ -1261,7 +1610,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   menu.addEventListener('click', e => {
     const b = e.target.closest('button[data-act]'); if(!b) return;
     menu.hidden = true;
-    ({import:openImport, export:exportXlsx, backup:doBackup, auto:openAuto, restore:openRestore, backups:openBackups, forecast:()=>showForecast(true), scad:()=>showSc(true), carta:openCarta, cats:openCats, docs:()=>openDocs(), guide:()=>$('#guideDlg').showModal(), wipe:openWipe})[b.dataset.act]();
+    ({rules:openRules, bankread:readBank, bank:openBank, import:openImport, export:exportXlsx, backup:doBackup, auto:openAuto, restore:openRestore, backups:openBackups, forecast:()=>showForecast(true), scad:()=>showSc(true), carta:openCarta, cats:openCats, docs:()=>openDocs(), guide:()=>$('#guideDlg').showModal(), wipe:openWipe})[b.dataset.act]();
   });
   $('#guideClose').onclick = ()=>$('#guideDlg').close();
 
@@ -1316,7 +1665,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   }
   let okTimer=null;
   function showOk(t){ const b=$('#okBanner'); b.textContent=t; b.hidden=false; clearTimeout(okTimer); okTimer=setTimeout(()=>{ b.hidden=true; }, 9000); }
-  const backupBlob = async () => { const documenti = await docsForBackup(); return new Blob([JSON.stringify({app:'Gestione Villaguattera', versione:1, salvato:new Date().toISOString(), movimenti:rows, ricorrenti:ric, categorieCarta:catCarta, categorieNascoste:catHidden, documenti},null,1)],{type:'application/json'}); };
+  const backupBlob = async () => { const documenti = await docsForBackup(); return new Blob([JSON.stringify({app:'Gestione Villaguattera', versione:1, salvato:new Date().toISOString(), movimenti:rows, ricorrenti:ric, categorieCarta:catCarta, categorieNascoste:catHidden, regoleBanca:bankRules, banca:bankRows, infoBanca:bankInfo, documenti},null,1)],{type:'application/json'}); };
 
   // ---------- backup automatico in una cartella scelta (per esempio su Google Drive)
   const AUTOKEY = KEY + '-autobackup', AUTO_PRE = 'villaguattera-backup-automatico-', AUTO_DELAY = 60*1000, AUTO_KEEP_DAYS = 30;
@@ -1469,6 +1818,9 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       if(!Array.isArray(j) && Array.isArray(j.ricorrenti)){ ric = j.ricorrenti; saveRic(); }
       if(!Array.isArray(j) && Array.isArray(j.categorieCarta)){ catCarta = j.categorieCarta; saveCatCarta(); }
       if(!Array.isArray(j) && Array.isArray(j.categorieNascoste)){ catHidden = j.categorieNascoste; saveHidden(); }
+      if(!Array.isArray(j) && Array.isArray(j.regoleBanca)){ bankRules = j.regoleBanca; saveRules(); }
+      if(!Array.isArray(j) && Array.isArray(j.banca)){ bankRows = j.banca; bankInfo = j.infoBanca || {}; }
+      splitBank();
       save(); renderAll();
       showOk(`Ripristinati ${arr.length} movimenti${docMsg} da “${f.name}”.`);
       return true;
@@ -1557,10 +1909,10 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   }
 
   // ---------- wipe
-  function openWipe(){ $('#wipeN').textContent=rows.length; $('#wipeTxt').value=''; $('#wipeYes').disabled=true; $('#wipeDlg').showModal(); }
+  function openWipe(){ $('#wipeN').textContent=rows.length+bankRows.length; $('#wipeTxt').value=''; $('#wipeYes').disabled=true; $('#wipeDlg').showModal(); }
   $('#wipeTxt').addEventListener('input',()=>{ $('#wipeYes').disabled = $('#wipeTxt').value.trim().toUpperCase()!=='CANCELLA'; });
   $('#wipeNo').onclick = ()=>$('#wipeDlg').close();
-  $('#wipeYes').onclick = ()=>{ rows=[]; docClear().catch(()=>{}); save(); renderAll(); $('#wipeDlg').close(); };
+  $('#wipeYes').onclick = ()=>{ rows=[]; docClear().catch(()=>{}); bankRows=[]; bankInfo={}; save(); renderAll(); $('#wipeDlg').close(); };
 
   // ---------- import
   let wb = null, grid = [], parsed = [];
@@ -2060,6 +2412,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   };
 
   function showForecast(on){
+    if(on) showBank(false);
     if(on && !$('#scView').hidden) showSc(false);
     $('#fcView').hidden = !on; $('#mainCols').hidden = on; $('#summary').hidden = on; $('#perSeg').hidden = on;
     $('#fcBtn').setAttribute('aria-pressed', String(on)); $('#fcBtn').textContent = on ? '← Registro' : '📅 Previsione';
@@ -2098,7 +2451,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
   function renderScAlert(){
     const box = $('#scAlert');
-    if(!$('#scView').hidden){ box.hidden = true; return; }
+    if(!$('#scView').hidden || !$('#bankView').hidden){ box.hidden = true; return; }
     const {all} = scItems(2, false);
     const late = all.filter(x => x.st === 'scaduta'), soon = all.filter(x => x.st === 'sette');
     if(!late.length && !soon.length){ box.hidden = true; return; }
@@ -2166,8 +2519,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     const notes = [];
     if(F.senzaData) notes.push(`${F.senzaData} ${F.senzaData===1?'uscita prevista non ha':'uscite previste non hanno'} una data e non ${F.senzaData===1?'compare':'compaiono'} qui: aggiungila dal registro (filtro Stato → Previsto).`);
     if(F.giaReg) notes.push(`${F.giaReg} ${F.giaReg===1?'ricorrente risulta già registrata':'ricorrenti risultano già registrate'} nel registro per il suo mese e non ${F.giaReg===1?'è mostrata':'sono mostrate'}.`);
-    if(!ric.some(r => r.tipo === 'uscita')) notes.push('Non hai ancora spese ricorrenti: inseriscile nella pagina 📅 Previsione (rate, bollette, assicurazioni, tasse) con il giorno di scadenza, così compaiono qui con la data.');
-    else if(ric.some(r => r.tipo === 'uscita' && !r.giorno)) notes.push('Alcune ricorrenti non hanno il giorno di scadenza e compaiono come “nel mese”: aggiungilo nella pagina 📅 Previsione.');
+    if(!ric.some(r => r.tipo === 'uscita')) notes.push('Non hai ancora spese ricorrenti: inseriscile nella pagina Previsione (rate, bollette, assicurazioni, tasse) con il giorno di scadenza, così compaiono qui con la data.');
+    else if(ric.some(r => r.tipo === 'uscita' && !r.giorno)) notes.push('Alcune ricorrenti non hanno il giorno di scadenza e compaiono come “nel mese”: aggiungilo nella pagina Previsione.');
     $('#scNote').textContent = notes.join(' ');
   }
 
@@ -2333,6 +2686,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   $('#scPrint').onclick = () => window.print();
 
   function showSc(on){
+    if(on) showBank(false);
     if(on && !$('#fcView').hidden) showForecast(false);
     $('#scView').hidden = !on; $('#mainCols').hidden = on || !$('#fcView').hidden; $('#summary').hidden = on || !$('#fcView').hidden; $('#perSeg').hidden = on || !$('#fcView').hidden;
     $('#scBtn').setAttribute('aria-pressed', String(on)); $('#scBtn').textContent = on ? '← Registro' : '🗓 Scadenze';
@@ -2365,6 +2719,451 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   });
   $('#ccClose').onclick = ()=>$('#ccDlg').close();
 
+  // ---------- estratto conto della banca 
+  const RLKEY = KEY + '-regole-banca';
+  let bankRules = [];
+  try { const a = JSON.parse(localStorage.getItem(RLKEY) || '[]'); bankRules = Array.isArray(a) ? a : []; } catch(e){}
+  function saveRules(){ autoMark(); try { localStorage.setItem(RLKEY, JSON.stringify(bankRules)); } catch(e){} }
+  const UNCAT = 'Da classificare';
+  const normTxt = s => String(s || '').toLowerCase().replace(/\s+/g, ' ').trim();
+  function ruleFor(text){
+    const s = normTxt(text);
+    let best = null;
+    bankRules.forEach(r => { const k = normTxt(r.testo); if(k && s.includes(k) && (!best || k.length > normTxt(best.testo).length)) best = r; });
+    return best;
+  }
+  // dalla descrizione della banca al nome che interessa: negozio, beneficiario, ordinante
+  function bankTitle(desc){
+    const s = String(desc || '').replace(/\s+/g, ' ').trim(); let m;
+    if((m = s.match(/Pagamento su POS\s+(.+?)\s+\d{1,2}\/\d{1,2}(?:\b|-)/i))) return {k:'pos', n:m[1], t:m[1]};
+    if((m = s.match(/a favore di:?\s*(.+)$/i))) return {k:'bon', n:m[1], t:'Bonifico a ' + m[1]};
+    if((m = s.match(/disposto da:?\s*(.+)$/i))) return {k:'bon', n:m[1], t:'Bonifico da ' + m[1]};
+    const c = s.replace(/\bNOTPROVIDED\b/gi, ' ').replace(/\bCarta n\.?\s*[\dX* ]+/gi, ' ').replace(/\b(?=\w*\d)\w{10,}\b/g, ' ').replace(/\s+/g, ' ').replace(/^[\s—–-]+|[\s—–-]+$/g, '');
+    return {k:'', n:c || s, t:c || s || 'Movimento'};
+  }
+  function suggestKey(full){
+    const bt = bankTitle(full), desc = bt.n;
+    if(bt.k === 'pos' && normTxt(full).includes(normTxt(desc))) return desc.toUpperCase();
+    const STOP = /^(pagamento|pagam\.?|addebito|addebiti|accredito|bonifico|bonifici|disposto|ricevuto|a|favore|di|da|del|della|per|sdd|sepa|adue|core|b2b|pos|carta|n\.?|nr\.?|op\.?|operazione|presso|il|la|le|ord\.?|ordinante|beneficiario|in|e|con|su|rif\.?|cro|trn|deb\.?|cred\.?|disp\.?|istantaneo|utenza|utenze|bolletta|rata|prelievo|prelevamento|commissioni|internet|banking|app|spa|s\.p\.a\.?|srl|s\.r\.l\.?)$/i;
+    const words = String(desc || '').replace(/[^\p{L}\p{N}&.' -]/gu, ' ').split(/\s+/).filter(w => w && !STOP.test(w) && !/^\d+([.,/-]\d+)*$/.test(w) && w.length > 1);
+    // propone due parole solo se nella descrizione sono davvero vicine, altrimenti una: la regola deve trovare il movimento
+    const d = normTxt(full), two = words.slice(0, 2).join(' ');
+    return (d.includes(normTxt(two)) ? two : (words.find(w => d.includes(normTxt(w))) || '')).toUpperCase();
+  }
+  const HDR = {
+    data:/^data(\s+(contabile|operazione|registrazione))?$/i, valuta:/^data\s+valuta$|^valuta$/i,
+    op:/^(operazione|descrizione|causale|tipo operazione)$/i, det:/^(dettagli|dettaglio|descrizione estesa|descrizione completa|note)$/i,
+    imp:/^importo(\s*\(?eur(o)?\)?)?$/i, acc:/^(accrediti|accredito|entrate|avere)$/i, add:/^(addebiti|addebito|uscite|dare)$/i,
+    cat:/^categoria$/i, conto:/^(conto o carta|conto|carta|rapporto)$/i, cont:/^contabilizzazione$|^stato$/i
+  };
+  function findHeader(grid){
+    for(let i = 0; i < Math.min(grid.length, 60); i++){
+      const r = (grid[i] || []).map(c => c == null ? '' : String(c).trim());
+      const col = k => r.findIndex(c => HDR[k].test(c));
+      const c = {data:col('data'), op:col('op'), det:col('det'), imp:col('imp'), acc:col('acc'), add:col('add'), cat:col('cat'), conto:col('conto'), cont:col('cont')};
+      if(c.data < 0 && col('valuta') >= 0) c.data = col('valuta');
+      if(c.data >= 0 && (c.imp >= 0 || c.acc >= 0 || c.add >= 0) && (c.op >= 0 || c.det >= 0)) return {row:i, c};
+    }
+    return null;
+  }
+  let bk = null; // {items, accounts, fileName}
+  function openBank(){
+    $('#bkStats').before($('#ruleBox')); $('#rlMsg').textContent = '';
+    if(!window.XLSX){ showBanner('Il lettore di file Excel non è disponibile.'); return; }
+    $('#bkMsg').textContent=''; $('#bkOk').textContent='';
+    $('#rlCat').value=''; syncCatSel('rlCat'); renderRules();
+    $('#bankDlg').showModal();
+  }
+  $('#bkClose').onclick = () => $('#bankDlg').close();
+  $('#bkFile').addEventListener('change', async e => {
+    const f = e.target.files[0]; $('#bkMsg').textContent=''; $('#bkOk').textContent=''; $('#bkCfg').hidden = true; bk = null; $('#bkGo').disabled = true;
+    if(!f) return;
+    try{
+      const isCsv = /\.(csv|txt)$/i.test(f.name);
+      const wb = XLSX.read(await f.arrayBuffer(), {type:'array', cellDates:true, raw:isCsv});
+      let grid = null, h = null;
+      for(const n of wb.SheetNames){ const g = XLSX.utils.sheet_to_json(wb.Sheets[n], {header:1, raw:true, defval:null, blankrows:true}); const hh = findHeader(g); if(hh){ grid = g; h = hh; break; } }
+      if(!h){ $('#bkMsg').textContent = 'Non trovo la tabella dei movimenti in questo file: servono almeno le colonne Data, Descrizione (o Operazione) e Importo (o Accrediti/Addebiti). Se è un file diverso dall’esportazione Excel dei movimenti, mandamelo e adatto il programma.'; return; }
+      const c = h.c, items = [], seen = new Map();
+      const get = (r, k) => c[k] >= 0 ? r[c[k]] : null;
+      const str = v => v == null ? '' : (v instanceof Date ? fmtD(parseDate(v)) : String(v).replace(/\s+/g, ' ').trim());
+      grid.slice(h.row + 1).forEach(r => {
+        r = r || [];
+        const data = parseDate(get(r, 'data')); if(!data) return;
+        let v = null;
+        if(c.imp >= 0) v = parseNum(get(r, 'imp'));
+        else { const a = parseNum(get(r, 'acc')), d = parseNum(get(r, 'add')); if(a) v = Math.abs(a); else if(d) v = -Math.abs(d); }
+        if(!v) return;
+        const op = str(get(r, 'op')), det = str(get(r, 'det'));
+        let desc = op && det && !normTxt(det).includes(normTxt(op)) ? `${op} — ${det}` : (det.length > op.length ? det : op);
+        desc = desc.slice(0, 300);
+        const base = `${data}|${v.toFixed(2)}|${normTxt(desc).slice(0, 80)}`;
+        const n = (seen.get(base) || 0) + 1; seen.set(base, n);
+        items.push({data, v, desc, bcat:str(get(r, 'cat')), conto:str(get(r, 'conto')), pend:/non\s*contab|in\s*attesa|da\s*contab/i.test(str(get(r, 'cont'))), key:`bk:${base}#${n}`, inc:true, cat:'', catTouched:false});
+      });
+      showBankItems(items, f.name);
+    }catch(err){ $('#bkMsg').textContent = 'Non riesco a leggere questo file. Prova a esportare i movimenti in formato Excel (.xlsx).'; }
+  });
+  function showBankItems(items, name, extra){
+      if(!items.length){ $('#bkMsg').textContent = 'Il file non contiene movimenti con data e importo.'; return; }
+      const accs = [...new Set(items.map(x => x.conto).filter(Boolean))];
+      bk = {items, accounts:new Map(accs.map(a => [a, !/credit|prepagat/i.test(a)])), fileName:name};
+      $('#bkAccBox').hidden = accs.length < 2;
+      $('#bkAcc').innerHTML = accs.map((a, i) => `<label class="chk"><input type="checkbox" data-acc="${i}" ${bk.accounts.get(a) ? 'checked' : ''}> ${esc(a)} <span class="help">(${items.filter(x => x.conto === a).length})</span></label>`).join('');
+      const ds = items.map(x => x.data).sort();
+      $('#bkInfo').textContent = `${name}: ${items.length} movimenti dal ${fmtD(ds[0])} al ${fmtD(ds[ds.length-1])}.${extra ? ' ' + extra : ''}`;
+      $('#bkCfg').hidden = false;
+      bk.items.forEach(x => { if(bankOff.includes(x.key)){ x.userOff = true; x.inc = false; x.scart = true; } });
+      analyzeBank();
+  }
+  // ---------- movimenti letti dalla banca (file creato da "Aggiorna banca" sul Mac)
+  const OFFKEY = KEY + '-banca-scartati';
+  let bankOff = [];
+  try { const a = JSON.parse(localStorage.getItem(OFFKEY) || '[]'); bankOff = Array.isArray(a) ? a : []; } catch(e){}
+  function saveBankOff(){ autoMark(); try { localStorage.setItem(OFFKEY, JSON.stringify(bankOff.slice(-3000))); } catch(e){} }
+  const bankSrc = k => String(k || '').slice(0, 3);
+  function loadBankJson(text){
+    let j = null; try { j = JSON.parse(text); } catch(e){}
+    if(!j || j.app !== 'Villaguattera Banca' || !Array.isArray(j.movimenti)){ $('#bMsg').textContent = 'Questo non è il file dei movimenti della banca. Cerca “movimenti-banca.json” nella cartella “Villaguattera Banca”.'; return false; }
+    const seen = new Map(), items = [];
+    j.movimenti.forEach(m => {
+      const v = Number(m.importo), data = parseDate(m.data); if(!v || !isFinite(v) || !data) return;
+      const desc = String(m.descrizione || '').slice(0, 300), conto = String(m.conto || '');
+      const base = `${conto}|${data}|${v.toFixed(2)}|${normTxt(desc).slice(0, 80)}`;
+      const n = (seen.get(base) || 0) + 1; seen.set(base, n);
+      items.push({data, v, desc, bcat:'', conto, pend:false, key:`eb:${base}#${n}`, inc:true, cat:'', catTouched:false});
+    });
+    const saldi = (Array.isArray(j.saldi) ? j.saldi : []).filter(s => isFinite(s.saldo) && !/credit/i.test(s.conto)).map(s => ({conto:String(s.conto), saldo:+s.saldo}));
+    bankInfo = {upd:String(j.aggiornato || ''), fino:String(j.consenso_fino || ''), saldi};
+    const keys = new Set(bankRows.map(r => r.bankKey)), off = new Set(bankOff), used = new Set();
+    const L = items.filter(x => {
+      x.tipo = x.v < 0 ? 'uscita' : 'entrata'; x.imp = Math.round(Math.abs(x.v) * 100) / 100;
+      if(/credit/i.test(x.conto) || keys.has(x.key) || off.has(x.key)) return false;     // le carte di credito sono già nell'addebito mensile
+      const d = crossDup(x, used); if(d){ used.add(d.id); return false; }
+      const r = ruleFor(x.desc); x.cat = r ? r.categoria : ''; return true;
+    });
+    if(!addBank(L)){ save(); renderAll(); showOk('Nessun movimento nuovo dalla banca.'); }
+    return true;
+  }
+  // stesso movimento arrivato da un'altra fonte (Excel oppure collegamento): stesso importo, data entro 3 giorni
+  function crossDup(x, used){
+    return bankRows.find(r => !used.has(r.id) && bankSrc(r.bankKey) !== bankSrc(x.key) && r.tipo === x.tipo && Math.abs(+r.importo - x.imp) < 0.01 && dayDiff(r.data, x.data) <= 3) || null;
+  }
+  const dayDiff = (a, b) => Math.abs((new Date(a) - new Date(b)) / 864e5);
+  function addBank(L){
+    if(!L.length) return 0;
+    const base = Date.now(), add = L.map((x, i) => ({id:uid(), tipo:x.tipo, importo:x.imp, data:x.data, periodo:yearOf(x.data), categoria:x.cat || UNCAT, stato:x.cat ? (x.tipo === 'entrata' ? 'incassato' : 'pagato') : 'da verificare', descrizione:x.desc, note:'', ordine:base + i, bankKey:x.key, banca:true}));
+    bankRows = bankRows.concat(add);
+    // se la voce c'è già nel registro, eredita la categoria che le hai dato tu
+    const lk = bankLinks(); add.forEach(b => { const l = lk.get(b.id); if(isUncat(b) && l && l.reg && !isUncat(l.reg)){ b.categoria = l.reg.categoria; b.stato = b.tipo === 'entrata' ? 'incassato' : 'pagato'; } });
+    bMese = add.map(b => b.data.slice(0,7)).sort().pop();
+    save(); renderAll();
+    const s = new Set(add.map(b => b.id));
+    scOk(add.length === 1 ? '1 movimento nuovo nella pagina Banca.' : `${add.length} movimenti nuovi nella pagina Banca.`, () => { bankRows = bankRows.filter(r => !s.has(r.id)); save(); });
+    return add.length;
+  }
+  const bmsg = m => { $('#bMsg').textContent = m; };
+  async function readBank(){
+    bmsg('');
+    let fh = null; try { fh = FS_OPEN ? await kvGet('banca-file') : null; } catch(e){}
+    if(fh){
+      try{
+        let ok = (await fh.queryPermission({mode:'read'})) === 'granted'; if(!ok) ok = (await fh.requestPermission({mode:'read'})) === 'granted';
+        if(!ok){ bmsg('Serve il permesso di leggere il file della banca. Riprova e scegli Consenti.'); return; }
+        loadBankJson(await (await fh.getFile()).text()); return;
+      }catch(e){ bmsg('Il file dei movimenti non si trova più: sceglilo di nuovo nella cartella “Villaguattera Banca”.'); }
+    }
+    if(!FS_OPEN){ $('#bFile').click(); return; }
+    try{
+      const [h] = await window.showOpenFilePicker({id:'vg-banca', types:[{description:'Movimenti della banca', accept:{'application/json':['.json']}}]});
+      if(loadBankJson(await (await h.getFile()).text())) await kvSet('banca-file', h);
+    }catch(e){ if(!(e && e.name === 'AbortError')) bmsg('Non riesco ad aprire il file. Riprova.'); }
+  }
+  $('#bFile').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if(f){ bmsg(''); loadBankJson(await f.text()); } });
+
+  // ---------- pagina Banca
+  let bMese = '', bSel = new Set(), bShown = [], selMode = false, bCur = null;
+  function showBank(on){
+    if(on === !$('#bankView').hidden) return;
+    if(on){ if(!$('#scView').hidden) showSc(false); if(!$('#fcView').hidden) showForecast(false); }
+    $('#bankView').hidden = !on; $('#mainCols').hidden = on; $('#summary').hidden = on; $('#perSeg').hidden = on;
+    if(on) renderBankView(); else if(selMode) setSelMode(false);
+    renderScAlert();
+  }
+  // collega ogni movimento della banca alla voce del registro che lo rappresenta, o alla prevista che paga
+  function bankLinks(){
+    const out = new Map(), byKey = new Map(), byAmt = new Map(), used = new Set();
+    rows.forEach(r => { if(r.bankKey) byKey.set(r.bankKey, r); if(r.importo == null) return; const k = r.tipo + Math.round(+r.importo * 100); if(!byAmt.has(k)) byAmt.set(k, []); byAmt.get(k).push(r); });
+    bankRows.forEach(b => { const r = byKey.get(b.bankKey); if(r){ out.set(b.id, {reg:r}); used.add(r.id); } });
+    bankRows.forEach(b => {
+      if(out.has(b.id)) return;
+      const c = (byAmt.get(b.tipo + Math.round(+b.importo * 100)) || []).filter(r => !used.has(r.id) && !r.bankKey && r.stato !== 'previsto' && r.data && dayDiff(r.data, b.data) <= 3).sort((x, y) => dayDiff(x.data, b.data) - dayDiff(y.data, b.data))[0];
+      if(c){ out.set(b.id, {reg:c}); used.add(c.id); }
+    });
+    const P = rows.filter(r => r.stato === 'previsto' && r.importo != null && r.data);
+    if(P.length) bankRows.forEach(b => {
+      if(out.has(b.id)) return; let best = null, bs = 1e9;
+      P.forEach(r => { if(used.has(r.id) || r.tipo !== b.tipo || (!isUncat(b) && r.categoria && r.categoria !== b.categoria)) return; const dd = dayDiff(r.data, b.data), di = Math.abs(+r.importo - b.importo) / Math.max(1, +r.importo); if(dd > 25 || di > 0.02) return; const s = dd + di * 500; if(s < bs){ bs = s; best = r; } });
+      if(best){ out.set(b.id, {prev:best}); used.add(best.id); }
+    });
+    return out;
+  }
+  const bMesi = () => [...new Set(bankRows.map(b => b.data.slice(0,7)))].sort();
+  function renderBankView(){
+    const M = bMesi(); if(bMese !== 'tutti' && !M.includes(bMese)) bMese = M[M.length-1] || '';
+    const lk = bankLinks(), inM = bankRows.filter(b => bMese === 'tutti' || b.data.slice(0,7) === bMese);
+    const u = new Date(bankInfo.upd), left = bankInfo.fino ? Math.ceil((new Date(bankInfo.fino) - Date.now()) / 864e5) : null;
+    $('#bInfo').textContent = !bankRows.length ? 'Qui trovi i movimenti del conto, separati dal registro. Premi “Aggiorna dalla banca”: la prima volta scegli il file “movimenti-banca.json” nella cartella “Villaguattera Banca”, dentro la tua cartella Inizio.'
+      : isNaN(u) ? 'Questi movimenti sono separati dal registro e non cambiano i suoi totali.'
+      : `Ultima lettura: ${u.toLocaleString('it-IT', {dateStyle:'short', timeStyle:'short'})}. Per avere i movimenti nuovi apri prima “Aggiorna banca” sul Mac.${left != null && left <= 14 ? (left > 0 ? ` Il consenso della banca scade tra ${left} giorni.` : ' Il consenso della banca è scaduto: “Aggiorna banca” ti chiederà di rinnovarlo.') : ''}`;
+    const sum = tp => inM.filter(b => b.tipo === tp).reduce((a, b) => a + b.importo, 0), nU = bankRows.filter(isUncat).length;
+    $('#bSum').innerHTML = (bankInfo.saldi || []).map(s => `<div class="tile"><span class="lab">Saldo ${esc(s.conto)}</span><span class="val">${eur.format(s.saldo)}</span><span class="hint">all'ultima lettura</span></div>`).join('') +
+      `<div class="tile t-in"><span class="lab">Entrate</span><span class="val">${eur.format(sum('entrata'))}</span><span class="hint">${bMese === 'tutti' ? 'tutti i mesi' : esc(ymLabel(bMese || ymNow()))}</span></div>
+      <div class="tile t-out"><span class="lab">Uscite</span><span class="val">${eur.format(sum('uscita'))}</span><span class="hint">${bMese === 'tutti' ? 'tutti i mesi' : esc(ymLabel(bMese || ymNow()))}</span></div>
+      <div class="tile tbtn" id="bUn" role="button" tabindex="0"><span class="lab">Da classificare</span><span class="val">${nU}</span><span class="hint">${nU ? 'fai clic per vederli' : 'tutto in ordine'}</span></div>`;
+    $('#bMes').textContent = bMese === 'tutti' ? 'Tutti i mesi' : bMese ? ymLabel(bMese) : '—';
+    const i = M.indexOf(bMese); $('#bPrev').disabled = i <= 0; $('#bNext').disabled = i < 0 || i >= M.length-1; $('#bAll').hidden = bMese === 'tutti' || M.length < 2;
+    if(bMese === 'tutti') $('#bPrev').disabled = !M.length;
+    const q = normTxt($('#bQ').value), f = $('#bF').value;
+    const L = inM.filter(b => { const l = lk.get(b.id) || {}; return (!q || normTxt(b.descrizione + ' ' + b.categoria).includes(q)) && (!f || (f === 'cat' ? isUncat(b) : f === 'reg' ? !!l.reg : f === 'fuori' ? !l.reg : b.tipo === f)); })
+      .sort((a, b) => b.data.localeCompare(a.data) || a.ordine - b.ordine);
+    bShown = L.map(b => b.id); let day = '', h = '';
+    L.forEach(b => {
+      if(b.data !== day){ h += (day ? '</div>' : '') + `<div class="bday">${esc(new Date(b.data + 'T12:00:00').toLocaleDateString('it-IT', {weekday:'long', day:'numeric', month:'long', ...(bMese === 'tutti' ? {year:'numeric'} : {})}))}</div><div class="bcard">`; day = b.data; }
+      const l = lk.get(b.id) || {}, s = selMode && bSel.has(b.id);
+      h += `<div class="brow${s ? ' sel' : ''}" data-b="${esc(b.id)}" tabindex="0"><span>${selMode ? `<input type="checkbox" class="rsel" tabindex="-1" aria-label="Seleziona" ${s ? 'checked' : ''}>` : ''}</span><div style="min-width:0"><div class="bt">${esc(bankTitle(b.descrizione).t)}</div><div class="bs">${isUncat(b) ? '<span class="no">Da classificare</span>' : `<span>${esc(b.categoria)}</span>`}${l.reg ? '<span class="pill p-incassato">nel registro</span>' : l.prev ? `<span class="pill p-previsto">forse la prevista ${esc(l.prev.categoria || '')}</span>` : ''}</div></div><span class="ba ${b.tipo === 'entrata' ? 'amt-in' : ''}">${b.tipo === 'uscita' ? '−' : '+'}${eur.format(b.importo)}</span></div>`;
+    });
+    $('#bList').innerHTML = h ? h + '</div>' : `<div class="bcard empty">${bankRows.length ? 'Nessun movimento corrisponde alla ricerca.' : 'Ancora nessun movimento della banca.'}</div>`;
+    $('#bCount').textContent = L.length ? (L.length === 1 ? '1 movimento mostrato' : `${L.length} movimenti mostrati`) : '';
+    const C = new Map(); inM.filter(b => b.tipo === 'uscita').forEach(b => C.set(b.categoria, (C.get(b.categoria) || 0) + b.importo));
+    const A = [...C].sort((a, b) => b[1] - a[1]), mx = A.length ? A[0][1] : 1;
+    $('#bBars').innerHTML = A.length ? A.map(([k, v]) => `<div class="bar"><div class="top"><span>${esc(k)}</span><span>${eur.format(v)}</span></div><div class="track"><div class="fill" style="width:${Math.max(1, v/mx*100).toFixed(1)}%"></div></div></div>`).join('') : '<div class="help">Nessuna uscita.</div>';
+    syncSel();
+  }
+  function syncSel(){
+    if(!selMode) return;
+    const vis = new Set(bShown); bSel = new Set([...bSel].filter(id => vis.has(id)));   // si agisce solo su ciò che si vede
+    $('#selN').textContent = bSel.size === 1 ? '1 selezionato' : `${bSel.size} selezionati`;
+    $('#selAll').checked = !!bShown.length && bSel.size === bShown.length; $('#selAll').indeterminate = bSel.size > 0 && bSel.size < bShown.length;
+    $('#selGo').disabled = !bSel.size || !$('#mCatB').value.trim(); $('#selReg').disabled = !bSel.size;
+  }
+  const bStep = n => { const M = bMesi(), i = bMese === 'tutti' ? M.length : M.indexOf(bMese); bMese = M[i + n] || bMese; renderBankView(); };
+  $('#bPrev').onclick = () => bStep(-1); $('#bNext').onclick = () => bStep(1); $('#bAll').onclick = () => { bMese = 'tutti'; renderBankView(); };
+  $('#bRead').onclick = readBank; $('#bXls').onclick = () => openBank(); $('#bRules').onclick = () => openRules();
+  ['#bQ','#bF'].forEach(s => $(s).addEventListener('input', renderBankView));
+  $('#bSum').addEventListener('click', e => { if(e.target.closest('#bUn')){ bMese = 'tutti'; $('#bF').value = 'cat'; $('#bQ').value = ''; renderBankView(); } });
+  $('#bSum').addEventListener('keydown', e => { if(e.key === 'Enter' && e.target.closest('#bUn')) e.target.closest('#bUn').click(); });
+  const bOpen = el => { const d = el.closest('[data-b]'); if(!d) return; if(selMode) toggleSel(d.dataset.b); else openBankRow(bankRows.find(b => b.id === d.dataset.b)); };
+  $('#bList').addEventListener('click', e => bOpen(e.target)); $('#bList').addEventListener('keydown', e => { if(e.key === 'Enter') bOpen(e.target); });
+  // copia nel registro; il movimento resta anche nella pagina Banca
+  function toRegister(L){
+    const lk = bankLinks(), ok = L.filter(b => !(lk.get(b.id) || {}).reg && !isUncat(b)), base = Date.now();
+    const add = ok.map((b, i) => { const r = {id:uid(), tipo:b.tipo, importo:b.importo, data:b.data, periodo:yearOf(b.data), categoria:b.categoria, stato:b.tipo === 'entrata' ? 'incassato' : 'pagato', descrizione:bankTitle(b.descrizione).t, note:'', ordine:base + i, bankKey:b.bankKey, inReg:true}; if(b.tipo === 'uscita') r.carta = false; return r; });
+    const noCat = L.filter(b => !(lk.get(b.id) || {}).reg && isUncat(b)).length;
+    if(!add.length){ bmsg(noCat ? 'Prima di portarli nel registro dai una categoria ai movimenti.' : 'Questi movimenti sono già nel registro.'); return; }
+    bmsg(''); rows = rows.concat(add); save(); renderAll(); const s = new Set(add.map(r => r.id));
+    scOk((add.length === 1 ? '1 movimento portato nel registro.' : `${add.length} movimenti portati nel registro.`) + (noCat ? ` ${noCat} senza categoria lasciati solo in Banca.` : ''), () => { rows = rows.filter(r => !s.has(r.id)); save(); });
+  }
+  function payPrev(b, r){
+    const old = {...r}, oc = {categoria:b.categoria, stato:b.stato};
+    Object.assign(r, {stato:b.tipo === 'entrata' ? 'incassato' : 'pagato', data:b.data, periodo:yearOf(b.data), importo:b.importo, bankKey:b.bankKey});
+    if(isUncat(b) && r.categoria){ b.categoria = r.categoria; b.stato = r.stato; }
+    save(); renderAll();
+    scOk(`Prevista “${r.categoria}” segnata come ${r.stato === 'pagato' ? 'pagata' : 'incassata'} il ${fmtD(b.data)}.`, () => { const i = rows.findIndex(x => x.id === old.id); if(i >= 0) rows[i] = old; const c = bankRows.find(x => x.id === b.id); if(c) Object.assign(c, oc); save(); });
+  }
+  function openBankRow(b){
+    if(!b) return; bCur = b; const l = bankLinks().get(b.id) || {};
+    $('#bdT').textContent = bankTitle(b.descrizione).t; $('#bdM').textContent = '';
+    $('#bdI').innerHTML = `<span class="big">${b.tipo === 'uscita' ? '−' : '+'}${eur.format(b.importo)}</span><span>${fmtD(b.data)}</span><span class="bfull">${esc(b.descrizione)}</span>`;
+    $('#bdCat').value = isUncat(b) ? '' : b.categoria; syncCatSel('bdCat'); $('#bdR').checked = false; $('#bdRW').hidden = true; $('#bdRT').value = suggestKey(b.descrizione);
+    $('#bdL').innerHTML = l.reg ? `<span>✓ È già nel registro: <strong>${esc(l.reg.categoria || '')}</strong>, ${fmtD(l.reg.data)}</span>`
+      : l.prev ? `<span>Sembra la spesa prevista <strong>${esc(l.prev.categoria || '')}</strong> del ${fmtD(l.prev.data)} (${eur.format(+l.prev.importo)})</span><button class="btn" type="button" data-l="prev">Sì, segnala come ${b.tipo === 'uscita' ? 'pagata' : 'incassata'}</button>`
+      : `<span>Non è nel registro</span><button class="btn" type="button" data-l="reg">Porta nel registro</button>`;
+    $('#bDlg').showModal();
+  }
+  $('#bdR').onchange = e => { $('#bdRW').hidden = !e.target.checked; };
+  $('#bdX').onclick = () => $('#bDlg').close();
+  // salva la categoria scelta e, se richiesto, la regola per i movimenti simili; restituisce false se manca qualcosa
+  function saveBankRow(quiet){
+    const c = $('#bdCat').value.trim(), b = bCur;
+    if(!c){ if(quiet && !isUncat(b)) return true; $('#bdM').textContent = 'Scegli una categoria dall’elenco o scrivine una nuova.'; return false; }
+    const L = c !== b.categoria ? [[b, c]] : [];
+    if($('#bdR').checked){
+      const k = $('#bdRT').value.trim(); if(!k || !normTxt(b.descrizione).includes(normTxt(k))){ $('#bdM').textContent = 'Il testo della regola deve comparire nella descrizione di questo movimento.'; return false; }
+      const o = bankRules.find(r => normTxt(r.testo) === normTxt(k)); if(o) o.categoria = c; else bankRules.push({id:uid(), testo:k, categoria:c}); saveRules();
+      bankRows.forEach(x => { if(x !== b && isUncat(x)){ const r = ruleFor(x.descrizione); if(r && normTxt(r.testo) === normTxt(k)) L.push([x, c]); } });
+    }
+    if(L.length) recat(L);
+    return true;
+  }
+  $('#bForm').addEventListener('submit', e => { e.preventDefault(); if(saveBankRow()) $('#bDlg').close(); });
+  $('#bdL').addEventListener('click', e => {
+    const x = e.target.closest('[data-l]'); if(!x) return; const b = bCur;
+    if(x.dataset.l === 'prev'){ const l = bankLinks().get(b.id) || {}; if(!l.prev) return; if($('#bdCat').value.trim() && !saveBankRow()) return; $('#bDlg').close(); payPrev(b, l.prev); return; }
+    if(!saveBankRow(true)) return; $('#bDlg').close(); toRegister([b]);
+  });
+  $('#bdDel').onclick = () => {
+    const b = bCur; bankRows = bankRows.filter(r => r.id !== b.id); if(!bankOff.includes(b.bankKey)) bankOff.push(b.bankKey); saveBankOff(); save(); $('#bDlg').close(); renderAll();
+    scOk('Movimento tolto dalla pagina Banca. Non tornerà con le prossime letture.', () => { bankRows.push(b); bankOff = bankOff.filter(k => k !== b.bankKey); saveBankOff(); save(); });
+  };
+  $('#bkAcc').addEventListener('change', e => { const i = e.target.dataset.acc; if(i == null) return; const a = [...bk.accounts.keys()][+i]; bk.accounts.set(a, e.target.checked); analyzeBank(); });
+  $('#bkPend').addEventListener('change', () => analyzeBank());
+
+  // assegna a ogni movimento: categoria (regola o scelta), ed esito (nuovo / già presente / paga una prevista)
+  function analyzeBank(){
+    if(!bk) return;
+    const keys = new Set(bankRows.map(r => r.bankKey)), usedDup = new Set();
+    bk.items.forEach(x => {
+      x.tipo = x.v < 0 ? 'uscita' : 'entrata'; x.imp = Math.round(Math.abs(x.v) * 100) / 100;
+      if(!x.catTouched){ const r = ruleFor(x.desc + ' ' + x.bcat); x.cat = r ? r.categoria : ''; }
+      x.dup = null; x.out = null;
+      if(x.conto && bk.accounts.has(x.conto) && !bk.accounts.get(x.conto)) x.out = 'conto escluso';
+      else if($('#bkPend').checked && x.pend) x.out = 'non contabilizzato';
+      else if(keys.has(x.key)) x.out = 'già importato';
+      if(x.out || x.forceInc) return;
+      const d = crossDup(x, usedDup); if(d){ x.dup = d; usedDup.add(d.id); }
+    });
+    bk.items.forEach(x => { if(x.out || x.dup) x.inc = false; else if(!x.userOff) x.inc = true; });
+    renderBank();
+  }
+  function renderBank(){
+    const it = bk.items;
+    const nNew = it.filter(x => x.inc).length, nDup = it.filter(x => x.dup || x.out === 'già importato').length, nUncat = it.filter(x => x.inc && !x.cat).length;
+    const ent = it.filter(x => x.inc && x.tipo === 'entrata').reduce((a, x) => a + x.imp, 0), usc = it.filter(x => x.inc && x.tipo === 'uscita').reduce((a, x) => a + x.imp, 0);
+    $('#bkStats').innerHTML = `<strong>${nNew}</strong> da importare nella pagina Banca (entrate ${eur.format(ent)}, uscite ${eur.format(usc)})` + (nDup ? ` · ${nDup} già presenti, saltati` : '') + (nUncat ? ` · <strong>${nUncat}</strong> da classificare` : '');
+    const sorted = it.map((x, i) => [x, i]).sort((a, b) => b[0].data.localeCompare(a[0].data));
+    $('#bkBody').innerHTML = sorted.map(([x, i]) => {
+      let st;
+      if(x.out) st = esc(x.out);
+      else if(x.dup) st = `già nella pagina Banca (${esc(fmtD(x.dup.data))})`;
+      else st = x.scart && !x.inc ? 'scartato in precedenza' : 'nuovo';
+      const off = !!(x.out || x.dup);
+      return `<tr data-i="${i}" class="${x.inc ? '' : 'skip'}">
+        <td><input type="checkbox" data-inc ${x.inc ? 'checked' : ''} ${x.out ? 'disabled' : ''} title="Importa questo movimento"></td>
+        <td class="date">${fmtD(x.data)}</td>
+        <td class="bdesc">${esc(x.desc)}${x.bcat ? `<div class="help">banca: ${esc(x.bcat)}</div>` : ''}</td>
+        <td class="num ${x.tipo === 'entrata' ? 'amt-in' : ''}">${x.tipo === 'uscita' ? '−' : '+'}${eur.format(x.imp)}</td>
+        <td>${`<input type="text" data-cat list="catList" value="${esc(x.cat)}" placeholder="${UNCAT}" ${off ? 'disabled' : ''}>`}${off ? '' : ` <button class="btn scbtn" type="button" data-rule title="Crea una regola da questo movimento">＋ regola</button>`}</td>
+        <td class="bst">${st}</td></tr>`;
+    }).join('');
+    $('#bkGo').disabled = !nNew;
+  }
+  $('#bkBody').addEventListener('change', e => {
+    const tr = e.target.closest('tr[data-i]'); if(!tr) return; const x = bk.items[+tr.dataset.i];
+    if(e.target.matches('[data-inc]')){ x.inc = e.target.checked; x.userOff = !x.inc; x.forceInc = x.inc && !!x.dup; analyzeBank(); }
+    if(e.target.matches('[data-cat]')){ x.cat = e.target.value.trim(); x.catTouched = true; renderBank(); }
+  });
+  $('#bkBody').addEventListener('click', e => {
+    if(!e.target.closest('[data-rule]')) return;
+    const x = bk.items[+e.target.closest('tr[data-i]').dataset.i];
+    $('#rlTxt').value = suggestKey(x.desc); $('#rlCat').value = x.cat || ''; syncCatSel('rlCat');
+    $('#rlTxt').focus(); $('#rlTxt').select(); $('#rlTxt').scrollIntoView({block:'center'});
+  });
+  // ---------- categorie sui movimenti già nel registro
+  const isUncat = r => !r.categoria || r.categoria === UNCAT || r.categoria === '(senza categoria)';
+  // cambia la categoria; una voce "da classificare" smette anche di essere "da verificare"
+  function recat(list){
+    const old = list.map(([r]) => ({id:r.id, categoria:r.categoria, stato:r.stato}));
+    list.forEach(([r, c]) => { if(isUncat(r) && r.stato === 'da verificare' && c !== UNCAT) r.stato = r.tipo === 'entrata' ? 'incassato' : 'pagato'; r.categoria = c; });
+    save(); renderAll();
+    scOk(list.length === 1 ? 'Categoria cambiata a 1 movimento.' : `Categoria cambiata a ${list.length} movimenti.`, () => { old.forEach(o => { const r = bankRows.find(x => x.id === o.id); if(r){ r.categoria = o.categoria; r.stato = o.stato; } }); save(); });
+  }
+  function ruleChanges(){
+    const all = $('#ruAll').checked;
+    return bankRows.filter(r => isUncat(r) || all).map(r => { const x = ruleFor(r.descrizione); return x && x.categoria !== r.categoria ? [r, x.categoria] : null; }).filter(Boolean);
+  }
+  function renderRuleView(){
+    if(!$('#ruleDlg').open) return;
+    const G = new Map();
+    bankRows.filter(r => isUncat(r) && !ruleFor(r.descrizione)).forEach(r => { const k = suggestKey(r.descrizione); if(!k || !normTxt(r.descrizione).includes(normTxt(k))) return; const g = G.get(k) || {n:0, t:0}; g.n++; g.t += (r.tipo === 'uscita' ? -1 : 1) * (+r.importo || 0); G.set(k, g); });
+    const L = [...G].sort((a, b) => b[1].n - a[1].n || a[0].localeCompare(b[0], 'it')).slice(0, 60);
+    $('#ruleGroups').hidden = !L.length;
+    $('#grList').innerHTML = L.map(([k, g]) => `<div><span><strong>${esc(k)}</strong> <span class="help">${g.n} ${g.n === 1 ? 'movimento' : 'movimenti'} · ${eur.format(g.t)}</span></span><button class="btn scbtn" type="button" data-grp="${esc(k)}">＋ regola</button></div>`).join('');
+    const C = ruleChanges(), un = bankRows.filter(isUncat).length;
+    $('#ruStats').innerHTML = C.length ? `<strong>${C.length}</strong> movimenti cambieranno categoria:` : bankRules.length ? `Nessun movimento da cambiare con queste regole.${un ? ` Restano ${un} da classificare.` : ''}` : 'Crea una regola per vedere quali movimenti cambierebbero.';
+    $('#ruBox').hidden = !C.length;
+    $('#ruBody').innerHTML = C.slice(0, 200).map(([r, c]) => `<tr><td class="date">${fmtD(r.data)}</td><td>${esc(bankTitle(r.descrizione).t)}</td><td class="num">${r.importo == null ? '—' : (r.tipo === 'uscita' ? '−' : '+') + eur.format(Math.abs(+r.importo))}</td><td>${isUncat(r) ? '' : esc(r.categoria) + ' → '}<strong>${esc(c)}</strong></td></tr>`).join('') + (C.length > 200 ? `<tr><td colspan="4" class="help">… e altri ${C.length - 200}</td></tr>` : '');
+    $('#ruGo').disabled = !C.length; $('#ruGo').textContent = C.length ? `Applica a ${C.length}` : 'Applica';
+  }
+  function openRules(){
+    $('#ruleHost').append($('#ruleBox')); $('#rlMsg').textContent = ''; $('#ruAll').checked = false; bk = null;
+    $('#rlTxt').value = ''; $('#rlCat').value = ''; syncCatSel('rlCat'); renderRules(); $('#ruleDlg').showModal(); renderRuleView();
+  }
+  $('#ruClose').onclick = () => $('#ruleDlg').close();
+  $('#ruAll').onchange = renderRuleView;
+  $('#grList').addEventListener('click', e => { const b = e.target.closest('[data-grp]'); if(!b) return; $('#rlTxt').value = b.dataset.grp; $('#rlCatSel').scrollIntoView({block:'center'}); $('#rlCatSel').focus(); });
+  $('#ruGo').onclick = () => { const C = ruleChanges(); if(C.length){ recat(C); $('#ruleDlg').close(); } };
+  function toggleSel(id){ if(bSel.has(id)) bSel.delete(id); else bSel.add(id); renderBankView(); }
+  function setSelMode(on){ selMode = on; bSel = new Set(); $('#selBar').hidden = !on; $('#selBtn').hidden = on; $('#mCatB').value = ''; syncCatSel('mCatB'); renderBankView(); syncSel(); }
+  $('#selBtn').onclick = () => setSelMode(true);
+  $('#selEnd').onclick = () => setSelMode(false);
+  $('#selAll').onchange = e => { bSel = new Set(e.target.checked ? bShown : []); renderBankView(); };
+  $('#mCatB').addEventListener('input', syncSel);
+  $('#selGo').onclick = () => {
+    const c = $('#mCatB').value.trim(), L = bankRows.filter(r => bSel.has(r.id)).map(r => [r, c]); if(!c || !L.length) return;
+    bSel = new Set(); $('#mCatB').value = ''; recat(L); syncCatSel('mCatB'); syncSel();
+  };
+  $('#selReg').onclick = () => { const L = bankRows.filter(r => bSel.has(r.id)); bSel = new Set(); toRegister(L); renderBankView(); };
+  function renderRules(){
+    $('#rlList').innerHTML = bankRules.length ? bankRules.slice().sort((a, b) => a.categoria.localeCompare(b.categoria, 'it') || a.testo.localeCompare(b.testo, 'it')).map(r =>
+      `<div><span>“${esc(r.testo)}” → <strong>${esc(r.categoria)}</strong></span><button type="button" data-del-rule="${esc(r.id)}">Elimina</button></div>`).join('') : '<p class="help">Nessuna regola per ora.</p>';
+  }
+  $('#rlAdd').onclick = () => {
+    const testo = $('#rlTxt').value.trim(), categoria = $('#rlCat').value.trim();
+    if(!testo || !categoria){ $('#rlMsg').textContent = 'Per la regola servono il testo da cercare e la categoria.'; return; }
+    $('#rlMsg').textContent = '';
+    const old = bankRules.find(r => normTxt(r.testo) === normTxt(testo));
+    if(old) old.categoria = categoria; else bankRules.push({id:uid(), testo, categoria});
+    saveRules(); renderRules(); $('#rlTxt').value = ''; $('#rlCat').value = ''; syncCatSel('rlCat');
+    if(bk){ bk.items.forEach(x => { if(normTxt(x.desc + ' ' + x.bcat).includes(normTxt(testo))) x.catTouched = false; }); analyzeBank(); }
+    renderRuleView();
+  };
+  $('#rlTxt').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); $('#rlAdd').click(); } });
+  $('#rlList').addEventListener('click', e => { const b = e.target.closest('[data-del-rule]'); if(!b) return; bankRules = bankRules.filter(r => r.id !== b.dataset.delRule); saveRules(); renderRules(); if(bk) analyzeBank(); renderRuleView(); });
+  $('#bkGo').onclick = () => {
+    if(!bk) return;
+    const offs = new Set(bankOff);
+    bk.items.forEach(x => { if(x.inc) offs.delete(x.key); else if(x.userOff && !x.out && !x.dup) offs.add(x.key); });
+    bankOff = [...offs]; saveBankOff();
+    const n = addBank(bk.items.filter(x => x.inc && !x.out));
+    $('#bkOk').textContent = `Fatto: ${n} movimenti aggiunti alla pagina Banca. Ricordati di salvare un backup.`;
+    analyzeBank();
+  };
+
+  // ---------- aspetto: automatico / chiaro / scuro
+  const THKEY = KEY + '-tema';
+  function applyTheme(v){
+    if(v === 'light' || v === 'dark') document.documentElement.setAttribute('data-theme', v); else document.documentElement.removeAttribute('data-theme');
+    document.querySelectorAll('[data-theme-set]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.themeSet === (v || 'auto'))));
+  }
+  let tema = 'auto'; try { tema = localStorage.getItem(THKEY) || localStorage.getItem('gestione-villaguattera-tema') || 'auto'; } catch(e){}
+  applyTheme(tema);
+  window.addEventListener('beforeprint', () => document.documentElement.setAttribute('data-theme', 'light'));
+  window.addEventListener('afterprint', () => applyTheme(tema));
+  document.querySelectorAll('[data-theme-set]').forEach(b => b.addEventListener('click', e => {
+    e.stopPropagation(); tema = b.dataset.themeSet; try { localStorage.setItem(THKEY, tema); } catch(err){} applyTheme(tema);
+  }));
+
+  // ---------- barra di navigazione
+  function syncRail(){
+    const sc = !$('#scView').hidden, fc = !$('#fcView').hidden;
+    const cur = !$('#bankView').hidden ? 'bank' : sc ? 'sc' : fc ? 'fc' : 'reg';
+    document.querySelectorAll('.rail [data-nav]').forEach(b => { if(['reg','bank','sc','fc'].includes(b.dataset.nav)) b.toggleAttribute('aria-current', false), b.dataset.nav === cur && b.setAttribute('aria-current', 'page'); });
+  }
+  document.querySelector('.rail').addEventListener('click', e => {
+    const b = e.target.closest('[data-nav]'); if(!b) return;
+    const n = b.dataset.nav;
+    if(n === 'add'){ openForm(null); return; }
+    if(n === 'menu'){ e.stopPropagation(); $('#menuBtn').click(); return; }
+    if(n === 'bank') showBank(true); else showBank(false);
+    if(n === 'reg'){ if(!$('#scView').hidden) showSc(false); if(!$('#fcView').hidden) showForecast(false); }
+    if(n === 'sc') showSc(true);
+    if(n === 'fc') showForecast(true);
+    syncRail(); window.scrollTo({top:0});
+  });
+  new MutationObserver(syncRail).observe(document.body, {subtree:true, attributes:true, attributeFilter:['hidden','aria-pressed']});
+  syncRail();
+
   // ---------- events
   $('#addBtn').onclick = ()=>openForm(null);
   $('#perSeg').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; per=b.dataset.p; try{localStorage.setItem(KEY+'-per',per);}catch(e){} renderAll(); });
@@ -2376,8 +3175,14 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   $('#tbody').addEventListener('keydown',e=>{ if(e.key==='Enter'){ const tr=e.target.closest('tr[data-id]'); if(tr) openForm(rows.find(r=>r.id===tr.dataset.id)); }});
 
   load();
-  if(!storageOk) showBanner('Il browser non permette di salvare i dati in modo permanente. Usa Menu → Salva backup prima di chiudere.');
+  if(!storageOk) showBanner('Il browser non permette di salvare i dati in modo permanente. Usa Altro → Salva backup prima di chiudere.');
   renderAll();
+  // ricollega i documenti ai movimenti modificati con una versione che non li gestiva (quando togli un documento viene eliminato davvero, quindi qui restano solo quelli scollegati per errore)
+  docAll().then(L => {
+    const known = new Set(rows.flatMap(r => (r.allegati || []).map(d => d.id))); let n = 0;
+    (L || []).forEach(d => { if(known.has(d.id)) return; const r = rows.find(x => x.id === d.movId); if(!r) return; (r.allegati = r.allegati || []).push({id:d.id, name:d.name, type:d.type, size:d.size, added:d.added}); n++; });
+    if(n){ save(); renderAll(); showOk(n === 1 ? 'Ricollegato 1 documento al suo movimento.' : `Ricollegati ${n} documenti ai loro movimenti.`); }
+  }).catch(() => {});
 })();
 </script>
 </body>
