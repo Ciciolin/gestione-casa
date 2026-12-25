@@ -457,6 +457,12 @@ legend{float:left;width:100%;padding:0 0 4px;font-size:14px}
 .doctab th{background:var(--bg)}
 .clip{border:0;background:var(--accent-soft);color:var(--accent);font-weight:600}
 .autoline .btn{background:var(--surface2);box-shadow:none}
+.achead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:24px 0 6px;padding-top:18px;border-top:1px solid var(--line)}.achead h3{margin:0;font-size:16px}
+.acr{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;cursor:pointer}.acn{display:grid;gap:1px;min-width:0;font-size:14px}.acn strong{font-weight:600;overflow-wrap:anywhere}.acn .help{margin:0;font-size:12.5px}
+#acBox summary{cursor:pointer;padding:9px 0;font-size:14px;color:var(--muted)}
+input.sw{appearance:none;-webkit-appearance:none;flex:none;width:40px;height:24px;min-height:0;margin:0;padding:0;border:0;border-radius:12px;background:var(--muted);opacity:.55;position:relative;cursor:pointer;transition:background .15s}input.sw::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .15s}input.sw:checked{background:#1f8f4d;opacity:1}input.sw:checked::after{transform:translateX(16px)}input.sw:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.acn strong{color:var(--ink)}#acList input{width:100%;min-width:0;font:inherit;font-size:14px;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+#acList{max-height:55vh;overflow:auto}#acList>div{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:center;padding:8px 2px;border-bottom:1px solid var(--line)}#acList .help{display:block;margin:0;font-size:12.5px}
 </style>
 </head>
 <body>
@@ -578,7 +584,10 @@ legend{float:left;width:100%;padding:0 0 4px;font-size:14px}
         <div id="bList"></div>
         <div class="count" id="bCount"></div>
       </section>
-      <aside class="panel"><h2>Uscite per categoria</h2><div class="bars" id="bBars"></div></aside>
+      <aside class="panel"><h2>Uscite per categoria</h2><div class="bars" id="bBars"></div>
+        <div class="achead"><h3>Categorie automatiche</h3><button class="btn scbtn" id="acEdit" type="button">Modifica</button></div>
+        <p class="help" style="margin:0 0 4px">Accendi quelle che vuoi: le uscite ci finiscono da sole, in tutti i mesi.</p>
+        <div id="acBox"></div></aside>
     </div>
     <input type="file" id="bFile" accept=".json" hidden>
   </div>
@@ -778,7 +787,13 @@ legend{float:left;width:100%;padding:0 0 4px;font-size:14px}
 </dialog>
 
 <!-- Movimento della banca -->
-<dialog id="bDlg">
+<dialog id="acDlg" aria-labelledby="acT"><div class="dbody">
+    <h2 id="acT">Categorie automatiche</h2>
+    <p class="help">A destra scegli in quale tua categoria finisce ogni gruppo. Lascia vuoto per tornare al nome proposto.</p>
+    <div id="acList"></div>
+    <div class="actions"><button class="btn primary" id="acClose" type="button">Fatto</button></div>
+  </div></dialog>
+  <dialog id="bDlg">
   <form class="dbody" id="bForm">
     <h2 id="bdT"></h2>
     <div class="itinfo" id="bdI"></div>
@@ -1047,6 +1062,9 @@ legend{float:left;width:100%;padding:0 0 4px;font-size:14px}
       <li><strong>Porta nel registro</strong>: copia il movimento nel registro, dove comincia a contare nei totali. Serve prima una categoria. In Banca il movimento resta.</li>
       <li><strong>“forse la prevista…”</strong>: il movimento somiglia a una spesa prevista (importo quasi uguale, data entro 25 giorni). Aprilo e conferma, se è giusto: la prevista diventa pagata con data e importo veri.</li>
       <li><strong>Seleziona più voci</strong>: cambia categoria a più movimenti insieme, o li porta tutti nel registro.</li>
+      <li><strong>Categorie automatiche</strong>: nel riquadro a destra accendi o spegni le categorie pronte (spesa, farmacia, ristoranti…). Le uscite ci finiscono da sole, in tutti i mesi, e accanto alla categoria leggi “automatica”. Se ne spegni una, le sue uscite tornano da classificare.</li>
+      <li><strong>Simili a quelli già classificati</strong>: quando dai una categoria a un'uscita, quelle dello stesso negozio o beneficiario la seguono. Le categorie scelte da te e le tue regole vengono prima e non vengono mai cambiate. Se correggi un'uscita automatica, vale la tua scelta.</li>
+      <li><strong>Modifica</strong> (accanto a Categorie automatiche): scegli in quale tua categoria finisce ogni gruppo.</li>
       <li><strong>Togli dalla banca</strong>: nasconde un movimento che non ti interessa. Non torna con le letture successive.</li>
       <li><strong>Importa Excel</strong>: aggiunge alla pagina Banca un file esportato dalla tua banca (<em>Conto → Movimenti → Esporta → Excel</em>), utile per i periodi più vecchi. Prima di importare vedi l'anteprima.</li>
       <li>Dopo ogni operazione compare <em>Annulla</em>. Il backup comprende anche la Banca e le regole.</li>
@@ -1481,9 +1499,10 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     return m;
   }
   function renameCat(a, b){
-    let n = 0;
+    let n = 0; const acPrima = autoPicker().names;
     rows.concat(bankRows).forEach(r=>{ if(r.categoria===a){ r.categoria = b; n++; } });
     if(bankRules.some(r=>r.categoria===a)){ bankRules.forEach(r=>{ if(r.categoria===a) r.categoria = b; }); saveRules(); }
+    { let ch = false; AUTOCAT.forEach(d => { if(ac.cat[d.id] === a || acPrima.get(d.id) === a){ ac.cat[d.id] = b; ch = true; } }); if(ch) saveAc(); }
     ric.forEach(r=>{ if(r.categoria===a) r.categoria = b; });
     const swap = list => [...new Set(list.map(x=>x===a ? b : x))];
     if(catCarta.includes(a)){ catCarta = swap(catCarta); saveCatCarta(); }
@@ -1670,7 +1689,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   }
   let okTimer=null;
   function showOk(t){ const b=$('#okBanner'); b.textContent=t; b.hidden=false; clearTimeout(okTimer); okTimer=setTimeout(()=>{ b.hidden=true; }, 9000); }
-  const backupBlob = async () => { const documenti = await docsForBackup(); return new Blob([JSON.stringify({app:'Gestione Villaguattera', versione:1, salvato:new Date().toISOString(), movimenti:rows, ricorrenti:ric, categorieCarta:catCarta, categorieNascoste:catHidden, regoleBanca:bankRules, banca:bankRows, infoBanca:bankInfo, documenti},null,1)],{type:'application/json'}); };
+  const backupBlob = async () => { const documenti = await docsForBackup(); return new Blob([JSON.stringify({app:'Gestione Villaguattera', versione:1, salvato:new Date().toISOString(), movimenti:rows, ricorrenti:ric, categorieCarta:catCarta, categorieNascoste:catHidden, regoleBanca:bankRules, categorieAutomatiche:ac, banca:bankRows, infoBanca:bankInfo, documenti},null,1)],{type:'application/json'}); };
 
   // ---------- backup automatico in una cartella scelta (per esempio su Google Drive)
   const AUTOKEY = KEY + '-autobackup', AUTO_PRE = 'villaguattera-backup-automatico-', AUTO_DELAY = 60*1000, AUTO_KEEP_DAYS = 30;
@@ -1824,6 +1843,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       if(!Array.isArray(j) && Array.isArray(j.categorieCarta)){ catCarta = j.categorieCarta; saveCatCarta(); }
       if(!Array.isArray(j) && Array.isArray(j.categorieNascoste)){ catHidden = j.categorieNascoste; saveHidden(); }
       if(!Array.isArray(j) && Array.isArray(j.regoleBanca)){ bankRules = j.regoleBanca; saveRules(); }
+      if(!Array.isArray(j) && j.categorieAutomatiche){ setAc(j.categorieAutomatiche); saveAc(); }
       if(!Array.isArray(j) && Array.isArray(j.banca)){ bankRows = j.banca; bankInfo = j.infoBanca || {}; }
       splitBank();
       save(); renderAll();
@@ -2738,14 +2758,17 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     return best;
   }
   // dalla descrizione della banca al nome che interessa: negozio, beneficiario, ordinante
+  const noAddr = n => n.replace(/\s+(?:VIA|VIALE|V\.LE|PIAZZA|P\.ZZA|PIAZZALE|CORSO|C\.SO|STRADA|DITTA|C\/O)(?:\s.*)?$/i, '').trim() || n;
   function bankTitle(desc){
     const s = String(desc || '').replace(/\s+/g, ' ').trim(); let m;
-    if((m = s.match(/Pagamento su POS\s+(.+?)\s+\d{1,2}\/\d{1,2}(?:\b|-)/i))) return {k:'pos', n:m[1], t:m[1]};
+    if((m = s.match(/Pagamento su POS\s+(.+?)\s+\d{1,2}\/\d{1,2}(?:\b|-)/i))) { const n = noAddr(m[1]); return {k:'pos', n, t:n}; }
+    if((m = s.match(/PAGAM\S* TRAMITE POS\s+(?:Pagamento su POS\s+)?(.+?)\s*\d{1,2}\/\d{1,2}\s*-\s*\d{1,2}[:.]\d{2}/i))){ const n = noAddr(m[1]); return {k:'pos', n, t:n}; }
     if((m = s.match(/PAGAMENTO POS EFFETTUATO IL\s+(\S+)(?:\s+ALLE ORE\s+\S+)?(?:\s+MEDIANTE LA CARTA(?:\s+(?:N(?:UMERO|R)?\b\.?|(?=[\dX*.]*[\dX*]{2})[\dX*.]+(?=\s|$)))*)?\s*(.*)$/i))){
-      const prima = s.slice(0, m.index).replace(/[\s—–-]+$/, ''), n = m[2].replace(/^[\s,:—–-]+/, '').replace(/^(?:PRESSO|C\/O|DA)\b:?\s*/i, '').trim() || prima;
+      const prima = s.slice(0, m.index).replace(/[\s—–-]+$/, ''); let n = m[2].replace(/^[\s,:—–-]+/, '').replace(/^(?:PRESSO|C\/O|DA)\b:?\s*/i, '').trim() || prima;
+      if(n) n = noAddr(n);
       return n ? {k:'pos', n, t:n} : {k:'', n:'', t:'Pagamento POS del ' + m[1]};
     }
-    if((m = s.match(/a favore di:?\s*(.+)$/i))) return {k:'bon', n:m[1], t:'Bonifico a ' + m[1]};
+    if((m = s.match(/a favore di:?\s*(.+)$/i))) return /\bsdd\b|addebito diretto/i.test(s) ? {k:'sdd', n:m[1], t:m[1]} : {k:'bon', n:m[1], t:'Bonifico a ' + m[1]};
     if((m = s.match(/disposto da:?\s*(.+)$/i))) return {k:'bon', n:m[1], t:'Bonifico da ' + m[1]};
     const c = s.replace(/\bNOTPROVIDED\b/gi, ' ').replace(/\bCarta n\.?\s*[\dX* ]+/gi, ' ').replace(/\b(?=\w*\d)\w{10,}\b/g, ' ').replace(/\s+/g, ' ').replace(/^[\s—–-]+|[\s—–-]+$/g, '');
     return {k:'', n:c || s, t:c || s || 'Movimento'};
@@ -2865,10 +2888,12 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     bankRows = bankRows.concat(add);
     // se la voce c'è già nel registro, eredita la categoria che le hai dato tu
     const lk = bankLinks(); add.forEach(b => { const l = lk.get(b.id); if(isUncat(b) && l && l.reg && !isUncat(l.reg)){ b.categoria = l.reg.categoria; b.stato = b.tipo === 'entrata' ? 'incassato' : 'pagato'; } });
+    syncAuto();
     if(!auto || $('#bankView').hidden) bMese = add.map(b => b.data.slice(0,7)).sort().pop();
     save(); renderAll();
     const s = new Set(add.map(b => b.id));
-    scOk(add.length === 1 ? '1 movimento nuovo nella pagina Banca.' : `${add.length} movimenti nuovi nella pagina Banca.`, () => { bankRows = bankRows.filter(r => !s.has(r.id)); save(); });
+    const nu = add.filter(isUncat).length;
+    scOk((add.length === 1 ? '1 movimento nuovo nella pagina Banca' : `${add.length} movimenti nuovi nella pagina Banca`) + (nu ? `, ${nu} da classificare.` : '.'), () => { bankRows = bankRows.filter(r => !s.has(r.id)); save(); });
     return add.length;
   }
   const bmsg = m => { $('#bMsg').textContent = m; };
@@ -2930,7 +2955,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     const P = rows.filter(r => r.stato === 'previsto' && r.importo != null && r.data);
     if(P.length) bankRows.forEach(b => {
       if(out.has(b.id)) return; let best = null, bs = 1e9;
-      P.forEach(r => { if(used.has(r.id) || r.tipo !== b.tipo || (!isUncat(b) && r.categoria && r.categoria !== b.categoria)) return; const dd = dayDiff(r.data, b.data), di = Math.abs(+r.importo - b.importo) / Math.max(1, +r.importo); if(dd > 25 || di > 0.02) return; const s = dd + di * 500; if(s < bs){ bs = s; best = r; } });
+      P.forEach(r => { if(used.has(r.id) || r.tipo !== b.tipo || (!isUncat(b) && !b.auto && r.categoria && r.categoria !== b.categoria)) return; const dd = dayDiff(r.data, b.data), di = Math.abs(+r.importo - b.importo) / Math.max(1, +r.importo); if(dd > 25 || di > 0.02) return; const s = dd + di * 500; if(s < bs){ bs = s; best = r; } });
       if(best){ out.set(b.id, {prev:best}); used.add(best.id); }
     });
     return out;
@@ -2962,14 +2987,14 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     L.forEach(b => {
       if(b.data !== day){ h += (day ? '</div>' : '') + `<div class="bday">${esc(new Date(b.data + 'T12:00:00').toLocaleDateString('it-IT', {weekday:'long', day:'numeric', month:'long', ...(bMese === 'tutti' ? {year:'numeric'} : {})}))}</div><div class="bcard">`; day = b.data; }
       const l = lk.get(b.id) || {}, s = selMode && bSel.has(b.id);
-      h += `<div class="brow${s ? ' sel' : ''}" data-b="${esc(b.id)}" tabindex="0"><span>${selMode ? `<input type="checkbox" class="rsel" tabindex="-1" aria-label="Seleziona" ${s ? 'checked' : ''}>` : ''}</span><div style="min-width:0"><div class="bt">${esc(bankTitle(b.descrizione).t)}</div><div class="bs">${isUncat(b) ? '<span class="no">Da classificare</span>' : `<span>${esc(b.categoria)}</span>`}${l.reg ? '<span class="pill p-incassato">nel registro</span>' : l.prev ? `<span class="pill p-previsto">forse la prevista ${esc(l.prev.categoria || '')}</span>` : ''}</div></div><span class="ba ${b.tipo === 'entrata' ? 'amt-in' : ''}">${b.tipo === 'uscita' ? '−' : '+'}${eur.format(b.importo)}</span></div>`;
+      h += `<div class="brow${s ? ' sel' : ''}" data-b="${esc(b.id)}" tabindex="0"><span>${selMode ? `<input type="checkbox" class="rsel" tabindex="-1" aria-label="Seleziona" ${s ? 'checked' : ''}>` : ''}</span><div style="min-width:0"><div class="bt">${esc(bankTitle(b.descrizione).t)}</div><div class="bs">${isUncat(b) ? '<span class="no">Da classificare</span>' : `<span>${esc(b.categoria)}${b.auto ? ' · automatica' : ''}</span>`}${l.reg ? '<span class="pill p-incassato">nel registro</span>' : l.prev ? `<span class="pill p-previsto">forse la prevista ${esc(l.prev.categoria || '')}</span>` : ''}</div></div><span class="ba ${b.tipo === 'entrata' ? 'amt-in' : ''}">${b.tipo === 'uscita' ? '−' : '+'}${eur.format(b.importo)}</span></div>`;
     });
     $('#bList').innerHTML = h ? h + '</div>' : `<div class="bcard empty">${bankRows.length ? 'Nessun movimento corrisponde alla ricerca.' : 'Ancora nessun movimento della banca.'}</div>`;
     $('#bCount').textContent = L.length ? (L.length === 1 ? '1 movimento mostrato' : `${L.length} movimenti mostrati`) : '';
     const C = new Map(); inM.filter(b => b.tipo === 'uscita').forEach(b => C.set(b.categoria, (C.get(b.categoria) || 0) + b.importo));
     const A = [...C].sort((a, b) => b[1] - a[1]), mx = A.length ? A[0][1] : 1;
     $('#bBars').innerHTML = A.length ? A.map(([k, v]) => `<div class="bar"><div class="top"><span>${esc(k)}</span><span>${eur.format(v)}</span></div><div class="track"><div class="fill" style="width:${Math.max(1, v/mx*100).toFixed(1)}%"></div></div></div>`).join('') : '<div class="help">Nessuna uscita.</div>';
-    syncSel();
+    renderAc(); syncSel();
   }
   function syncSel(){
     if(!selMode) return;
@@ -2992,13 +3017,15 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     const add = ok.map((b, i) => { const r = {id:uid(), tipo:b.tipo, importo:b.importo, data:b.data, periodo:yearOf(b.data), categoria:b.categoria, stato:b.tipo === 'entrata' ? 'incassato' : 'pagato', descrizione:bankTitle(b.descrizione).t, note:'', ordine:base + i, bankKey:b.bankKey, inReg:true}; if(b.tipo === 'uscita') r.carta = false; return r; });
     const noCat = L.filter(b => !(lk.get(b.id) || {}).reg && isUncat(b)).length;
     if(!add.length){ bmsg(noCat ? 'Prima di portarli nel registro dai una categoria ai movimenti.' : 'Questi movimenti sono già nel registro.'); return; }
+    ok.forEach(b => delete b.auto);   // portandolo nel registro confermi la categoria
     bmsg(''); rows = rows.concat(add); save(); renderAll(); const s = new Set(add.map(r => r.id));
     scOk((add.length === 1 ? '1 movimento portato nel registro.' : `${add.length} movimenti portati nel registro.`) + (noCat ? ` ${noCat} senza categoria lasciati solo in Banca.` : ''), () => { rows = rows.filter(r => !s.has(r.id)); save(); });
   }
   function payPrev(b, r){
-    const old = {...r}, oc = {categoria:b.categoria, stato:b.stato};
+    const old = {...r}, oc = {categoria:b.categoria, stato:b.stato, auto:b.auto};
     Object.assign(r, {stato:b.tipo === 'entrata' ? 'incassato' : 'pagato', data:b.data, periodo:yearOf(b.data), importo:b.importo, bankKey:b.bankKey});
-    if(isUncat(b) && r.categoria){ b.categoria = r.categoria; b.stato = r.stato; }
+    if((isUncat(b) || b.auto) && r.categoria){ b.categoria = r.categoria; b.stato = r.stato; }
+    delete b.auto;
     save(); renderAll();
     scOk(`Prevista “${r.categoria}” segnata come ${r.stato === 'pagato' ? 'pagata' : 'incassata'} il ${fmtD(b.data)}.`, () => { const i = rows.findIndex(x => x.id === old.id); if(i >= 0) rows[i] = old; const c = bankRows.find(x => x.id === b.id); if(c) Object.assign(c, oc); save(); });
   }
@@ -3022,7 +3049,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     if($('#bdR').checked){
       const k = $('#bdRT').value.trim(); if(!k || !normTxt(b.descrizione).includes(normTxt(k))){ $('#bdM').textContent = 'Il testo della regola deve comparire nella descrizione di questo movimento.'; return false; }
       const o = bankRules.find(r => normTxt(r.testo) === normTxt(k)); if(o) o.categoria = c; else bankRules.push({id:uid(), testo:k, categoria:c}); saveRules();
-      bankRows.forEach(x => { if(x !== b && isUncat(x)){ const r = ruleFor(x.descrizione); if(r && normTxt(r.testo) === normTxt(k)) L.push([x, c]); } });
+      bankRows.forEach(x => { if(x !== b && (isUncat(x) || x.auto)){ const r = ruleFor(x.descrizione); if(r && normTxt(r.testo) === normTxt(k)) L.push([x, c]); } });
     }
     if(L.length) recat(L);
     return true;
@@ -3090,18 +3117,137 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     $('#rlTxt').value = suggestKey(x.desc); $('#rlCat').value = x.cat || ''; syncCatSel('rlCat');
     $('#rlTxt').focus(); $('#rlTxt').select(); $('#rlTxt').scrollIntoView({block:'center'});
   });
+  // ---------- categorie automatiche: si accendono e spengono una per una, e non toccano le scelte fatte a mano
+  const AUTOCAT = [
+    {id:'farm', nome:'Farmacia', alt:['farmacie','farmacia e parafarmacia'], d:'farmacie, parafarmacie', re:/\b(?:farmaci[ae]|parafarmaci[ae]|dr\.? max|lloyds)\b/},
+    {id:'salute', nome:'Salute', alt:['visite mediche private','visite mediche','spese mediche','medico'], d:'visite, dentisti, laboratori, ottici', re:/\b(?:dentist\w*|odontoiatr\w*|studio medico|poliambulator\w*|medic[aio]\w*|clinica|ospedal\w*|analisi cliniche|laboratorio analisi|fisioterap\w*|ottica|ulss|asl|sanitari\w*)\b/},
+    {id:'assic', nome:'Assicurazioni', alt:['assicurazione','polizze'], d:'polizze e premi', re:/\b(?:assicura\w*|polizz[ae]|insurance|unipol\w*|allianz|generali|cattolica|zurich|axa|vittoria ass\w*|prima\.it)\b/},
+    {id:'strada', nome:'Autostrada', alt:['autostrade','pedaggi','autostrada e parcheggi'], d:'pedaggi, Telepass, parcheggi', re:/\b(?:autostrad\w*|telepass|unipolmove|pedagg\w*|parchegg\w*|parking|easypark|autosilo|a4 holding|cav spa)\b/},
+    {id:'carb', nome:'Carburante e ricarica', alt:['carburante','benzina','rifornimento','ricarica auto'], d:'distributori e colonnine', re:/\b(?:carburant\w*|benzina|distributore|staz\w*\.? (?:di )?serv\w*|q8|esso|tamoil|agip|eni station|enilive|kuwait petroleum|repsol|shell|be charge|enel x|ionity|plenitude on the road)\b/},
+    {id:'auto', nome:'Auto e officina', alt:['auto','automobile','officina'], d:'officine, gomme, revisioni, ricambi', re:/\b(?:autofficin\w*|officina|gommist\w*|pneumatic\w*|autolavagg\w*|carrozzeri\w*|autoricambi|revision[ei] auto|norauto|bollo auto)\b/},
+    {id:'risto', nome:'Ristoranti e bar', alt:['ristoranti','ristorante','bar','bar e ristoranti'], d:'ristoranti, pizzerie, bar, gelaterie', re:/\b(?:ristorant\w*|trattori[ae]|osteri[ae]|pizzeri[ae]|pizza|bar|caff[eè]\w*|cafe|gelateri[ae]|pasticceri[ae]|pub|birreri[ae]|enotec[ae]|bistrot?|sushi|burger\w*|mcdonald\w*|autogrill|rosticceri[ae]|paninotec[ae]|agriturismo|just ?eat|deliveroo|glovo)\b/},
+    {id:'spesa', nome:'Spesa', alt:['supermercato','alimentari','spesa alimentare'], d:'supermercati, alimentari, panifici', re:/\b(?:supermerc\w*|ipermerc\w*|iper|iper(?:coop|al|lando|simply)|discount|alimentar\w*|spesa intelligente|eurospin|lidl|aldi|md|penny|conad|coop(?! soc)|esselunga|despar|eurospar|interspar|carrefour|pam|famila|ali ?super\w*|emisfero|crai|sigma|tigros|bennet|tosano|prix|in ?'?s mercato|naturasi|panifici\w*|panetteri\w*|forno|caseifici\w*|latteri\w*|macelleri\w*|salumeri\w*|ortofrutt\w*|frutt\w*|pescheri\w*|gastronomi\w*|cantina|mercato)\b/},
+    {id:'tinto', nome:'Lavanderia', alt:['tintoria','lavanderie'], d:'tintorie e lavanderie', re:/\b(?:tintori[ae]|lavanderi[ae]|lavasecco|stireri[ae])\b/},
+    {id:'persona', nome:'Cura della persona', alt:['parrucchiere','igiene'], d:'parrucchieri, profumerie, igiene', re:/\b(?:parrucchier\w*|barbier\w*|barber\w*|estetic\w*|profumeri\w*|sephora|douglas|tigot[aà]\w*|acqua ?(?:e|&) ?sapone|dm drogerie\w*|erboristeri\w*|hair\w*)\b/},
+    {id:'casa', nome:'Casa e fai da te', alt:['casa','fai da te','ferramenta'], d:'ferramenta, arredo, bricolage, giardino', re:/\b(?:ferrament\w*|brico\w*|leroy merlin|obi|ikea|mondo convenienza|arredament\w*|mobilifici\w*|casalingh\w*|colorifici\w*|edilizi\w*|vivai\w*|garden|agrari[ao]|iperceramica|maisons du monde|maison du monde)\b/},
+    {id:'elet', nome:'Elettronica', alt:['informatica','tecnologia'], d:'negozi di elettronica e informatica', re:/\b(?:mediaworld|media world|unieuro|euronics|expert|trony|elettronica|informatica|apple store|monclick)\b/},
+    {id:'abbi', nome:'Abbigliamento', alt:['vestiti','abbigliamento e scarpe'], d:'vestiti, scarpe, sport', re:/\b(?:abbigliament\w*|calzatur\w*|scarpe|ovs|zara|h ?& ?m|benetton|decathlon|cisalfa|intimissimi|calzedonia|tezenis|primark|upim|coin|geox|sartori[ae]|zalando|sportler)\b/},
+    {id:'abbo', nome:'Abbonamenti', alt:['abbonamenti digitali','streaming'], d:'streaming, app, servizi digitali', re:/\b(?:netflix|spotify|disney ?(?:plus|\+)|amazon prime|prime video|dazn|sky|now ?tv|apple\.com|itunes|icloud|google (?:one|storage|play|workspace)|youtube|openai|chatgpt|claude|anthropic|adobe|microsoft|dropbox|audible|canva)\b/},
+    {id:'online', nome:'Acquisti online', alt:['amazon','online'], d:'Amazon, eBay e altri negozi in rete', re:/\b(?:amazon|amzn|ebay|aliexpress|temu|etsy|vinted|thomann|shein)\b/},
+    {id:'tel', nome:'Telefono e internet', alt:['telefono','internet','telefonia','telefoni'], d:'operatori telefonici e fibra', re:/\b(?:tim|telecom italia|vodafone|wind ?tre|windtre|iliad|fastweb|ho\.? mobile|postemobile|tiscali|eolo|very mobile)\b/},
+    {id:'bol', nome:'Luce, gas e acqua', alt:['bollette','utenze','luce e gas','energia elettrica'], d:'bollette di casa', re:/\b(?:enel(?! x)|a2a|hera(?:comm)?|iren|acea|edison|sorgenia|plenitude|e\.?on|servizio elettrico|bolletta|energia|acquevenete|viacqua)\b/},
+    {id:'tasse', nome:'Tasse e imposte', alt:['tasse','imposte','f24'], d:'F24, IMU, TARI, PagoPA', re:/\b(?:f24|imu|tari|agenzia (?:delle )?entrate|imposta|imposte|tribut\w*|pagopa|pago pa|bollo|canone rai)\b/},
+    {id:'viaggi', nome:'Viaggi e trasporti', alt:['viaggi','vacanze','trasporti'], d:'treni, aerei, alberghi, bus', re:/\b(?:trenitalia|italo|treno|ryanair|easyjet|ita airways|lufthansa|wizz ?air|volotea|booking\w*|airbnb|expedia|hotel|albergo|b&b|flixbus|busitalia|taxi|uber|freenow|traghett\w*|oebb|deutsche bahn)\b/},
+    {id:'cult', nome:'Cultura e tempo libero', alt:['cultura','tempo libero','libri','svago'], d:'libri, cinema, musei, musica, sport', re:/\b(?:libreri[ae]|feltrinelli|mondadori|ibs|cinema|teatro|museo|musei|ticket\w*|edicola|giornal\w*|strumenti musicali|palestra|piscina|the space|uci cinemas)\b/},
+    {id:'anim', nome:'Animali', alt:['animali domestici','veterinario'], d:'veterinari e negozi per animali', re:/\b(?:veterinari\w*|arcaplanet|maxi ?zoo|pet ?shop|isola dei tesori|toelettatura)\b/},
+    {id:'carta', nome:'Carta di credito', alt:['carta credito','carte di credito','addebito carta'], d:'addebito mensile della carta', full:true, re:/\b(?:addebito (?:saldo |mensile )?cart[ae]|saldo carta|estratto conto carta|cart[ae] di credito|nexi|american express|utilizzo carta di credito)\b/},
+    {id:'mutuo', nome:'Mutuo e prestiti', alt:['mutuo','prestiti','finanziamento'], d:'rate di mutui e finanziamenti', full:true, re:/\b(?:rata mutuo|mutuo|finanziament\w*|prestito|agos|compass|findomestic|cofidis)\b/},
+    {id:'cont', nome:'Prelievi di contanti', alt:['prelievi','contanti','prelievo'], d:'bancomat e sportello', full:true, re:/\b(?:prelievo|prelevament\w*|preliev[io] atm)\b/},
+    {id:'banca', nome:'Spese bancarie', alt:['banca','commissioni','commissioni bancarie','spese banca'], d:'canoni, commissioni, bolli', full:true, re:/\b(?:commissioni?|canone (?:mensile|conto)|spese (?:tenuta|di tenuta|conto)|imposta di bollo|competenze)\b/},
+    {id:'bon', nome:'Bonifici', alt:['bonifico'], d:'gli altri bonifici che fai', full:true, re:/\bbonifico\b/}
+  ];
+  const ACKEY = KEY + '-cat-automatiche';
+  let ac = {off:[], cat:{}};
+  try { const a = JSON.parse(localStorage.getItem(ACKEY) || 'null'); if(a) setAc(a); } catch(e){}
+  function setAc(a){ ac = {off:Array.isArray(a.off) ? a.off.map(String) : [], cat:a.cat && typeof a.cat === 'object' ? a.cat : {}}; }
+  function saveAc(){ autoMark(); try { localStorage.setItem(ACKEY, JSON.stringify(ac)); } catch(e){} }
+  const acOn = id => !ac.off.includes(id);
+  // se esiste già una tua categoria con lo stesso significato, usa quella
+  function acName(d, cats){
+    if(ac.cat[d.id]) return ac.cat[d.id];
+    const by = new Map(cats.map(c => [normTxt(c), c]));
+    for(const n of [d.nome, ...d.alt]) if(by.has(normTxt(n))) return by.get(normTxt(n));
+    return d.nome;
+  }
+  // stesso negozio o stesso beneficiario: le prime due parole che contano, senza indirizzo né numeri
+  const SIMNO = /^(?:pagamento|pagam|addebito|addebiti|diretto|bonifico|bonifici|disposto|istantaneo|favore|tramite|pos|sdd|sepa|core|operazione|carta|mandato|rata|commissioni|commissione|prelievo|srl|spa|sas|snc|srls|di|da|a|in|il|la|le|lo|del|della|dei|e|ed|con|su|per|the|by|n|nr)$/;
+  const SIMGEN = /^(?:bar|caffe|farmacia|ristorante|pizzeria|supermercato|panificio|hotel|mercato|negozio|market|studio|centro|comune|casa)$/;
+  function simKey(desc){
+    const bt = bankTitle(desc), n = normTxt(bt.n).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/^(?:sumup|sum up|nexi|paypal|satispay|zettle|stripe|sq|myp?os)\s*\*\s*/, '').replace(/\b(s)\.(r)\.(l)\.?(s?)|\b(s)\.(p)\.(a)\.?/g, ' ');
+    const w = n.replace(/[^a-z0-9]+/g, ' ').split(' ').filter(x => x.length > 1 && !/\d/.test(x) && !SIMNO.test(x)).slice(0, 2);
+    if(!w.length || (w.length === 1 && (SIMGEN.test(w[0]) || w[0].length < 3))) return '';
+    return (bt.k === 'bon' ? 'b:' : 'p:') + w.join(' ');
+  }
+  const NAMENO = new Set(['casa','auto','spesa','spese','varie','vario','altro','altri','banca','carta','internet','conto','bonifici','bonifico','pagamento','acquisti','servizi','lavoro','famiglia','regalo','regali','rata','rate']);
+  function autoPicker(){
+    const cats = allCatsAll().filter(c => c && c !== UNCAT), S = new Map();
+    bankRows.forEach(b => { if(b.tipo !== 'uscita' || b.auto || isUncat(b)) return; const k = simKey(b.descrizione); if(!k) return; if(!S.has(k)) S.set(k, new Map()); const m = S.get(k); m.set(b.categoria, (m.get(b.categoria) || 0) + 1); });
+    const sim = new Map(); S.forEach((m, k) => { const L = [...m].sort((x, y) => y[1] - x[1]), n = L.reduce((a, x) => a + x[1], 0); if(L[0][1] * 2 > n) sim.set(k, L[0][0]); });
+    const esc2 = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const nomi = cats.filter(c => normTxt(c).length >= 4 && !NAMENO.has(normTxt(c)) && !AUTOCAT.some(d => normTxt(d.nome) === normTxt(c) || d.alt.includes(normTxt(c)))).sort((a, b) => b.length - a.length).map(c => [c, new RegExp('(?:^|[^\\p{L}\\p{N}])' + esc2(normTxt(c)) + '(?=$|[^\\p{L}\\p{N}])', 'u')]);
+    const names = new Map(AUTOCAT.map(d => [d.id, acName(d, cats)]));
+    const hit = (d, k, tit, full) => !d.full ? d.re.test(tit) : (d.id === 'bon' ? k === 'bon' : d.id === 'mutuo' ? k !== 'pos' : !k) && d.re.test(full);
+    return {names, pick(b, tutte){
+      const full = normTxt(b.descrizione), bt = bankTitle(b.descrizione), tit = normTxt(bt.k ? bt.n : b.descrizione);
+      if(tutte || acOn('sim')){
+        const k = simKey(b.descrizione), c = (k && sim.get(k)) || (nomi.find(([, re]) => re.test(tit)) || [])[0];
+        if(c) return {id:'sim', c};
+      }
+      const d = AUTOCAT.find(d => (tutte || acOn(d.id)) && hit(d, bt.k, tit, full));
+      return d ? {id:d.id, c:names.get(d.id)} : null;
+    }};
+  }
+  // ricalcola solo le uscite senza categoria o con una categoria automatica; restituisce quante ne ha cambiate
+  function syncAuto(){
+    const P = autoPicker(); let n = 0;
+    bankRows.forEach(b => {
+      if(b.tipo !== 'uscita' || !(isUncat(b) || b.auto)) return;
+      const r = ruleFor(b.descrizione), p = r ? {id:'', c:r.categoria} : P.pick(b), c = p ? p.c : UNCAT;
+      if(c !== b.categoria && !(isUncat(b) && c === UNCAT)) n++;
+      b.categoria = c; b.stato = c === UNCAT ? 'da verificare' : 'pagato';
+      if(p && p.id) b.auto = p.id; else delete b.auto;
+    });
+    return n;
+  }
+  function acStats(){
+    const P = autoPicker(), N = new Map();
+    bankRows.forEach(b => { if(b.tipo !== 'uscita') return; const id = b.auto || (isUncat(b) && !ruleFor(b.descrizione) ? (P.pick(b, true) || {}).id : ''); if(id){ const o = N.get(id) || {n:0, t:0}; o.n++; o.t += +b.importo || 0; N.set(id, o); } });
+    return {P, N};
+  }
+  const nMov = n => n === 1 ? '1 movimento' : `${n} movimenti`;
+  function renderAc(){
+    const {P, N} = acStats();
+    const row = (id, nome, d) => { const o = N.get(id); return `<label class="acr"><span class="acn"><strong>${esc(nome)}</strong><span class="help">${o ? nMov(o.n) + ' · ' + eur.format(o.t) : esc(d)}</span></span><input type="checkbox" role="switch" class="sw" data-ac="${id}" ${acOn(id) ? 'checked' : ''}></label>`; };
+    const A = AUTOCAT.map(d => [d, N.get(d.id)]), si = A.filter(x => x[1]).sort((x, y) => y[1].n - x[1].n), no = A.filter(x => !x[1]);
+    const aperto = !!($('#acBox details') || {}).open;
+    $('#acBox').innerHTML = row('sim', 'Simili a quelli già classificati', 'stesso negozio, stessa categoria') + si.map(([d]) => row(d.id, P.names.get(d.id), d.d)).join('') +
+      (no.length ? `<details ${aperto ? 'open' : ''}><summary>Altre ${no.length} categorie pronte</summary>${no.map(([d]) => row(d.id, P.names.get(d.id), d.d)).join('')}</details>` : '');
+    if($('#acDlg').open) renderAcDlg(P);
+  }
+  $('#acBox').addEventListener('change', e => {
+    const id = e.target.dataset.ac; if(!id) return;
+    ac.off = ac.off.filter(x => x !== id); if(!e.target.checked) ac.off.push(id);
+    saveAc(); syncAuto(); save(); renderAll();
+    const x = $('#acBox').querySelector(`[data-ac="${id}"]`); if(x) x.focus({preventScroll:true});
+  });
+  function renderAcDlg(P){
+    $('#acList').innerHTML = AUTOCAT.map(d => `<div><span><strong>${esc(d.nome)}</strong><span class="help">${esc(d.d)}</span></span><input type="text" list="catList" data-acn="${d.id}" value="${esc(P.names.get(d.id))}" aria-label="Categoria per ${esc(d.nome)}"></div>`).join('');
+  }
+  $('#acEdit').onclick = () => { renderAcDlg(autoPicker()); $('#acDlg').showModal(); };
+  $('#acClose').onclick = () => $('#acDlg').close();
+  $('#acList').addEventListener('change', e => {
+    const id = e.target.dataset.acn; if(!id) return; const v = e.target.value.trim();
+    if(v && v !== UNCAT) ac.cat[id] = v; else delete ac.cat[id];
+    saveAc(); syncAuto(); save(); renderAll();
+  });
+  // all'avvio sistema quello che è rimasto senza categoria
+  function autoStart(){
+    if(!bankRows.length) return; const n = syncAuto(); if(!n) return; save(); renderAll();
+    scOk(n === 1 ? '1 uscita della banca messa da sola nella sua categoria.' : `${n} uscite della banca messe da sole nelle categorie.`, () => { ac.off = ['sim', ...AUTOCAT.map(d => d.id)]; saveAc(); syncAuto(); save(); });
+  }
+
   // ---------- categorie sui movimenti già nel registro
   const isUncat = r => !r.categoria || r.categoria === UNCAT || r.categoria === '(senza categoria)';
   // cambia la categoria; una voce "da classificare" smette anche di essere "da verificare"
   function recat(list){
-    const old = list.map(([r]) => ({id:r.id, categoria:r.categoria, stato:r.stato}));
-    list.forEach(([r, c]) => { if(isUncat(r) && r.stato === 'da verificare' && c !== UNCAT) r.stato = r.tipo === 'entrata' ? 'incassato' : 'pagato'; r.categoria = c; });
-    save(); renderAll();
-    scOk(list.length === 1 ? 'Categoria cambiata a 1 movimento.' : `Categoria cambiata a ${list.length} movimenti.`, () => { old.forEach(o => { const r = bankRows.find(x => x.id === o.id); if(r){ r.categoria = o.categoria; r.stato = o.stato; } }); save(); });
+    const old = list.map(([r]) => ({id:r.id, categoria:r.categoria, stato:r.stato, auto:r.auto}));
+    list.forEach(([r, c]) => { if(isUncat(r) && r.stato === 'da verificare' && c !== UNCAT) r.stato = r.tipo === 'entrata' ? 'incassato' : 'pagato'; r.categoria = c; delete r.auto; });
+    const sim = syncAuto(); save(); renderAll();
+    scOk((list.length === 1 ? 'Categoria cambiata a 1 movimento' : `Categoria cambiata a ${list.length} movimenti`) + (sim ? ` e ad altri ${sim} in automatico.` : '.'), () => { old.forEach(o => { const r = bankRows.find(x => x.id === o.id); if(r){ r.categoria = o.categoria; r.stato = o.stato; if(o.auto) r.auto = o.auto; else delete r.auto; } }); syncAuto(); save(); });
   }
   function ruleChanges(){
     const all = $('#ruAll').checked;
-    return bankRows.filter(r => isUncat(r) || all).map(r => { const x = ruleFor(r.descrizione); return x && x.categoria !== r.categoria ? [r, x.categoria] : null; }).filter(Boolean);
+    return bankRows.filter(r => isUncat(r) || r.auto || all).map(r => { const x = ruleFor(r.descrizione); return x && x.categoria !== r.categoria ? [r, x.categoria] : null; }).filter(Boolean);
   }
   function renderRuleView(){
     if(!$('#ruleDlg').open) return;
@@ -3207,7 +3353,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
   seenStore(); load();
   if(!storageOk) showBanner('Il browser non permette di salvare i dati in modo permanente. Usa Altro → Salva backup prima di chiudere.');
-  renderAll(); autoBank(false);
+  renderAll(); autoStart(); autoBank(false);
   // ricollega i documenti ai movimenti modificati con una versione che non li gestiva (quando togli un documento viene eliminato davvero, quindi qui restano solo quelli scollegati per errore)
   docAll().then(L => {
     const known = new Set(rows.flatMap(r => (r.allegati || []).map(d => d.id))); let n = 0;
