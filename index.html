@@ -1146,6 +1146,9 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
   // ---------- storage
   let rows = [], storageOk = true;
+  let storeRaw = [null, null];
+  const seenStore = () => { try{ storeRaw = [localStorage.getItem(KEY), localStorage.getItem(BKEY)]; }catch(e){} };
+  const storeSame = () => { try{ return storeRaw[0] === localStorage.getItem(KEY) && storeRaw[1] === localStorage.getItem(BKEY); }catch(e){ return false; } };
   let bankRows = [], bankInfo = {};   // movimenti della banca: archivio a parte, non entrano nel registro
   const BKEY = KEY + '-banca', BIKEY = KEY + '-banca-info';
   function load(){
@@ -1161,7 +1164,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     const s = new Set(mv); rows = rows.filter(r => !s.has(r)); return mv.length;
   }
   function save(){ autoMark();
-    try { localStorage.setItem(BKEY, JSON.stringify(bankRows)); localStorage.setItem(BIKEY, JSON.stringify(bankInfo)); localStorage.setItem(KEY, JSON.stringify(rows)); return true; }
+    try { localStorage.setItem(BKEY, JSON.stringify(bankRows)); localStorage.setItem(BIKEY, JSON.stringify(bankInfo)); localStorage.setItem(KEY, JSON.stringify(rows)); seenStore(); return true; }
     catch(e){ storageOk = false; showBanner('Il browser non permette di salvare i dati in modo permanente. Usa Altro → Salva backup prima di chiudere.'); return false; }
   }
   function showBanner(t){ $('#banner').hidden = !t; $('#banner').textContent = t||''; }
@@ -2727,6 +2730,10 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   function bankTitle(desc){
     const s = String(desc || '').replace(/\s+/g, ' ').trim(); let m;
     if((m = s.match(/Pagamento su POS\s+(.+?)\s+\d{1,2}\/\d{1,2}(?:\b|-)/i))) return {k:'pos', n:m[1], t:m[1]};
+    if((m = s.match(/PAGAMENTO POS EFFETTUATO IL\s+(\S+)(?:\s+ALLE ORE\s+\S+)?(?:\s+MEDIANTE LA CARTA(?:\s+(?:N(?:UMERO|R)?\b\.?|(?=[\dX*.]*[\dX*]{2})[\dX*.]+(?=\s|$)))*)?\s*(.*)$/i))){
+      const prima = s.slice(0, m.index).replace(/[\s—–-]+$/, ''), n = m[2].replace(/^[\s,:—–-]+/, '').replace(/^(?:PRESSO|C\/O|DA)\b:?\s*/i, '').trim() || prima;
+      return n ? {k:'pos', n, t:n} : {k:'', n:'', t:'Pagamento POS del ' + m[1]};
+    }
     if((m = s.match(/a favore di:?\s*(.+)$/i))) return {k:'bon', n:m[1], t:'Bonifico a ' + m[1]};
     if((m = s.match(/disposto da:?\s*(.+)$/i))) return {k:'bon', n:m[1], t:'Bonifico da ' + m[1]};
     const c = s.replace(/\bNOTPROVIDED\b/gi, ' ').replace(/\bCarta n\.?\s*[\dX* ]+/gi, ' ').replace(/\b(?=\w*\d)\w{10,}\b/g, ' ').replace(/\s+/g, ' ').replace(/^[\s—–-]+|[\s—–-]+$/g, '');
@@ -2813,9 +2820,9 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   try { const a = JSON.parse(localStorage.getItem(OFFKEY) || '[]'); bankOff = Array.isArray(a) ? a : []; } catch(e){}
   function saveBankOff(){ autoMark(); try { localStorage.setItem(OFFKEY, JSON.stringify(bankOff.slice(-3000))); } catch(e){} }
   const bankSrc = k => String(k || '').slice(0, 3);
-  function loadBankJson(text){
+  function loadBankJson(text, auto){
     let j = null; try { j = JSON.parse(text); } catch(e){}
-    if(!j || j.app !== 'Casa Banca' || !Array.isArray(j.movimenti)){ $('#bMsg').textContent = 'Questo non è il file dei movimenti della banca. Cerca “movimenti-banca.json” nella cartella “Casa Banca”.'; return false; }
+    if(!j || j.app !== 'Casa Banca' || !Array.isArray(j.movimenti)){ if(!auto) $('#bMsg').textContent = 'Questo non è il file dei movimenti della banca. Cerca “movimenti-banca.json” nella cartella “Casa Banca”.'; return false; }
     const seen = new Map(), items = [];
     j.movimenti.forEach(m => {
       const v = Number(m.importo), data = parseDate(m.data); if(!v || !isFinite(v) || !data) return;
@@ -2825,7 +2832,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       items.push({data, v, desc, bcat:'', conto, pend:false, key:`eb:${base}#${n}`, inc:true, cat:'', catTouched:false});
     });
     const saldi = (Array.isArray(j.saldi) ? j.saldi : []).filter(s => isFinite(s.saldo) && !/credit/i.test(s.conto)).map(s => ({conto:String(s.conto), saldo:+s.saldo}));
-    bankInfo = {upd:String(j.aggiornato || ''), fino:String(j.consenso_fino || ''), saldi};
+    bankInfo = {upd:String(j.aggiornato || ''), fino:String(j.consenso_fino || ''), saldi, ora:String(j.automatica || ''), err:j.errore ? {quando:String(j.errore.quando || ''), motivo:String(j.errore.motivo || '')} : null};
     const keys = new Set(bankRows.map(r => r.bankKey)), off = new Set(bankOff), used = new Set();
     const L = items.filter(x => {
       x.tipo = x.v < 0 ? 'uscita' : 'entrata'; x.imp = Math.round(Math.abs(x.v) * 100) / 100;
@@ -2833,7 +2840,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       const d = crossDup(x, used); if(d){ used.add(d.id); return false; }
       const r = ruleFor(x.desc); x.cat = r ? r.categoria : ''; return true;
     });
-    if(!addBank(L)){ save(); renderAll(); showOk('Nessun movimento nuovo dalla banca.'); }
+    if(!addBank(L, auto)){ save(); renderAll(); if(!auto) showOk('Nessun movimento nuovo dalla banca.'); }
     return true;
   }
   // stesso movimento arrivato da un'altra fonte (Excel oppure collegamento): stesso importo, data entro 3 giorni
@@ -2841,13 +2848,13 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     return bankRows.find(r => !used.has(r.id) && bankSrc(r.bankKey) !== bankSrc(x.key) && r.tipo === x.tipo && Math.abs(+r.importo - x.imp) < 0.01 && dayDiff(r.data, x.data) <= 3) || null;
   }
   const dayDiff = (a, b) => Math.abs((new Date(a) - new Date(b)) / 864e5);
-  function addBank(L){
+  function addBank(L, auto){
     if(!L.length) return 0;
     const base = Date.now(), add = L.map((x, i) => ({id:uid(), tipo:x.tipo, importo:x.imp, data:x.data, periodo:yearOf(x.data), categoria:x.cat || UNCAT, stato:x.cat ? (x.tipo === 'entrata' ? 'incassato' : 'pagato') : 'da verificare', descrizione:x.desc, note:'', ordine:base + i, bankKey:x.key, banca:true}));
     bankRows = bankRows.concat(add);
     // se la voce c'è già nel registro, eredita la categoria che le hai dato tu
     const lk = bankLinks(); add.forEach(b => { const l = lk.get(b.id); if(isUncat(b) && l && l.reg && !isUncat(l.reg)){ b.categoria = l.reg.categoria; b.stato = b.tipo === 'entrata' ? 'incassato' : 'pagato'; } });
-    bMese = add.map(b => b.data.slice(0,7)).sort().pop();
+    if(!auto || $('#bankView').hidden) bMese = add.map(b => b.data.slice(0,7)).sort().pop();
     save(); renderAll();
     const s = new Set(add.map(b => b.id));
     scOk(add.length === 1 ? '1 movimento nuovo nella pagina Banca.' : `${add.length} movimenti nuovi nella pagina Banca.`, () => { bankRows = bankRows.filter(r => !s.has(r.id)); save(); });
@@ -2871,6 +2878,24 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     }catch(e){ if(!(e && e.name === 'AbortError')) bmsg('Non riesco ad aprire il file. Riprova.'); }
   }
   $('#bFile').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if(f){ bmsg(''); loadBankJson(await f.text()); } });
+
+  // lettura automatica: se il file ricordato è cambiato, prende i movimenti nuovi senza chiedere niente
+  let bAsked = false, bBusy = false;
+  async function autoBank(click){
+    if(!FS_OPEN || bBusy) return; bBusy = true;
+    try{
+      const fh = await kvGet('banca-file'); if(!fh) return;
+      let p = await fh.queryPermission({mode:'read'});
+      if(p === 'prompt' && click && !bAsked){ bAsked = true; p = await fh.requestPermission({mode:'read'}); }   // solo dopo un clic, una volta per apertura
+      if(p !== 'granted') return;
+      const text = await (await fh.getFile()).text(), j = JSON.parse(text);
+      if(String(j.aggiornato || '') === (bankInfo.upd || '') && String((j.errore || {}).quando || '') === ((bankInfo.err || {}).quando || '') && String(j.automatica || '') === (bankInfo.ora || '')) return;
+      if(document.querySelector('dialog[open]') || selMode || !storeSame()) return;   // stai modificando qualcosa, o i dati sono cambiati in un'altra scheda: riprova dopo
+      bmsg(''); loadBankJson(text, true);
+    }catch(e){} finally{ bBusy = false; }
+  }
+  document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') autoBank(false); });
+  setInterval(() => { if(document.visibilityState === 'visible') autoBank(false); }, 10 * 60 * 1000);
 
   // ---------- pagina Banca
   let bMese = '', bSel = new Set(), bShown = [], selMode = false, bCur = null;
@@ -2906,7 +2931,11 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     const u = new Date(bankInfo.upd), left = bankInfo.fino ? Math.ceil((new Date(bankInfo.fino) - Date.now()) / 864e5) : null;
     $('#bInfo').textContent = !bankRows.length ? 'Qui trovi i movimenti del conto, separati dal registro. Premi “Aggiorna dalla banca”: la prima volta scegli il file “movimenti-banca.json” nella cartella “Casa Banca”, dentro la tua cartella Inizio.'
       : isNaN(u) ? 'Questi movimenti sono separati dal registro e non cambiano i suoi totali.'
-      : `Ultima lettura: ${u.toLocaleString('it-IT', {dateStyle:'short', timeStyle:'short'})}. Per avere i movimenti nuovi apri prima “Aggiorna banca” sul Mac.${left != null && left <= 14 ? (left > 0 ? ` Il consenso della banca scade tra ${left} giorni.` : ' Il consenso della banca è scaduto: “Aggiorna banca” ti chiederà di rinnovarlo.') : ''}`;
+      : [`Ultima lettura: ${u.toLocaleString('it-IT', {dateStyle:'short', timeStyle:'short'})}.`,
+         bankInfo.err && bankInfo.err.motivo === 'consenso' || left != null && left <= 0 ? '⚠ Il consenso della banca è scaduto: apri “Aggiorna banca” sul Mac per rinnovarlo.'
+         : bankInfo.err ? `⚠ L'ultima lettura automatica non è riuscita (${bankInfo.err.motivo === 'rete' ? 'collegamento assente' : bankInfo.err.motivo === 'limite' ? 'troppe letture in un giorno' : 'la banca ha dato un errore'}). ${bankInfo.err.motivo === 'rete' ? 'Il Mac riprova entro un\'ora.' : 'Il Mac riprova domani.'}`
+         : bankInfo.ora ? `Il Mac legge la banca da solo ogni giorno alle ${bankInfo.ora}.` : 'Per avere i movimenti nuovi apri prima “Aggiorna banca” sul Mac.',
+         left != null && left > 0 && left <= 14 ? (left === 1 ? 'Il consenso della banca scade tra 1 giorno.' : `Il consenso della banca scade tra ${left} giorni.`) : ''].filter(Boolean).join(' ');
     const sum = tp => inM.filter(b => b.tipo === tp).reduce((a, b) => a + b.importo, 0), nU = bankRows.filter(isUncat).length;
     $('#bSum').innerHTML = (bankInfo.saldi || []).map(s => `<div class="tile"><span class="lab">Saldo ${esc(s.conto)}</span><span class="val">${eur.format(s.saldo)}</span><span class="hint">all'ultima lettura</span></div>`).join('') +
       `<div class="tile t-in"><span class="lab">Entrate</span><span class="val">${eur.format(sum('entrata'))}</span><span class="hint">${bMese === 'tutti' ? 'tutti i mesi' : esc(ymLabel(bMese || ymNow()))}</span></div>
@@ -3146,7 +3175,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     const n = b.dataset.nav;
     if(n === 'add'){ openForm(null); return; }
     if(n === 'menu'){ e.stopPropagation(); $('#menuBtn').click(); return; }
-    if(n === 'bank') showBank(true); else showBank(false);
+    if(n === 'bank'){ showBank(true); autoBank(true); } else showBank(false);
     if(n === 'reg'){ if(!$('#scView').hidden) showSc(false); if(!$('#fcView').hidden) showForecast(false); }
     if(n === 'sc') showSc(true);
     if(n === 'fc') showForecast(true);
@@ -3165,9 +3194,9 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   $('#tbody').addEventListener('click',e=>{ const tr=e.target.closest('tr[data-id]'); if(tr) openForm(rows.find(r=>r.id===tr.dataset.id)); });
   $('#tbody').addEventListener('keydown',e=>{ if(e.key==='Enter'){ const tr=e.target.closest('tr[data-id]'); if(tr) openForm(rows.find(r=>r.id===tr.dataset.id)); }});
 
-  load();
+  seenStore(); load();
   if(!storageOk) showBanner('Il browser non permette di salvare i dati in modo permanente. Usa Altro → Salva backup prima di chiudere.');
-  renderAll();
+  renderAll(); autoBank(false);
   // ricollega i documenti ai movimenti modificati con una versione che non li gestiva (quando togli un documento viene eliminato davvero, quindi qui restano solo quelli scollegati per errore)
   docAll().then(L => {
     const known = new Set(rows.flatMap(r => (r.allegati || []).map(d => d.id))); let n = 0;
