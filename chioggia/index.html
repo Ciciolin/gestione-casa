@@ -485,6 +485,7 @@ legend{float:left;width:100%;padding:0 0 4px;font-size:14px}
         <button class="btn" id="menuBtn" type="button" aria-haspopup="true" aria-expanded="false">☰ Menu</button>
         <div class="menu" id="menu" hidden>
           <button type="button" data-act="import">Importa da Excel…</button>
+          <button type="button" data-act="affitti">Importa report affitti brevi…</button>
           <button type="button" data-act="export">Esporta in Excel</button>
           <button type="button" data-act="scad">Scadenzario delle uscite</button>
           <button type="button" data-act="forecast">Previsione spese mese per mese</button>
@@ -703,6 +704,21 @@ legend{float:left;width:100%;padding:0 0 4px;font-size:14px}
     <p class="help" id="catInfo"></p>
     <div class="prevbox" style="max-height:60vh"><table class="doctab cattab"><thead><tr><th>Categoria</th><th>Uso</th><th>Azioni</th></tr></thead><tbody id="catBody"></tbody></table></div>
     <div class="formbar"><span class="help">Consiglio: prima di unire o rinominare molte categorie fai un backup.</span><div class="r"><button class="btn primary" id="catClose" type="button">Chiudi</button></div></div>
+  </div>
+</dialog>
+
+<dialog id="ccImpDlg" class="wide">
+  <div class="dbody">
+    <h2>Importa report degli affitti brevi</h2>
+    <p class="help">Scegli i report mensili del gestore degli affitti brevi: il file <strong>Excel</strong> (.xlsx) di ogni mese e, se vuoi, anche il <strong>PDF</strong> dello stesso mese, che viene allegato al movimento come documento. Puoi selezionarli tutti insieme. I file vengono letti solo su questo dispositivo.</p>
+    <label>File dei report<input id="ccFiles" type="file" multiple accept=".xlsx,.xls,.pdf"></label>
+    <div class="grid2">
+      <label>Categoria<input id="ccCat" list="ccCatList" placeholder="Categoria delle entrate"><datalist id="ccCatList"></datalist></label>
+      <label>Giorno dell'accredito, nel mese successivo<input id="ccDay" type="number" min="1" max="31" value="27"></label>
+    </div>
+    <div class="prevbox" style="max-height:46vh"><table class="doctab"><thead><tr><th></th><th>Mese</th><th>Soggiorni</th><th class="num">Netto</th><th>Accredito</th><th>Esito</th></tr></thead><tbody id="ccPrev"><tr><td colspan="6" class="empty">Nessun file scelto.</td></tr></tbody></table></div>
+    <div class="msg" id="ccMsg"></div>
+    <div class="formbar"><span class="help" id="ccInfo"></span><div class="r"><button class="btn" id="ccCancel" type="button">Annulla</button><button class="btn primary" id="ccGo" type="button" disabled>Importa</button></div></div>
   </div>
 </dialog>
 
@@ -982,6 +998,16 @@ legend{float:left;width:100%;padding:0 0 4px;font-size:14px}
       <li>Gestione Chioggia e Gestione Villaguattera hanno memorie separate: i dati dell'una non compaiono mai nell'altra.</li>
       <li>Per portare qui i dati della versione che usavi sul Mac (il file .html): da quella fai Menu → <em>Salva backup</em>, poi qui Menu → <em>Ripristina da backup</em> e scegli il file. Va fatto una volta sola.</li>
       <li>Se cancelli i dati di navigazione del browser, i dati del programma si cancellano. Fai backup spesso e tienili, per esempio, su Google Drive.</li>
+    </ul>
+    <h3>Importare i report degli affitti brevi</h3>
+    <ul>
+      <li>Altro → <em>Importa report affitti brevi…</em>, poi scegli i report mensili che ti manda il gestore: il file <strong>Excel</strong> (.xlsx) di ogni mese e, se vuoi, il <strong>PDF</strong> dello stesso mese. Puoi selezionare insieme i file di più mesi.</li>
+      <li>Per ogni mese viene creata un'entrata con l'importo netto del report (le <em>spettanze nette</em>, cioè quanto ricevi dopo pulizie, provvigione e cedolare secca). La descrizione è la categoria seguita da mese e anno (per esempio “<em>categoria</em> settembre 2026”); nella nota trovi soggiorni, locazione lorda, pulizie, provvigione, cedolare secca e codici delle prenotazioni.</li>
+      <li>La data è quella dell'accredito: di solito il 27 del mese successivo (puoi cambiare il giorno). Se la data è già passata l'entrata è <em>incassata</em>, altrimenti <em>prevista</em>.</li>
+      <li>Il PDF viene allegato al movimento: lo ritrovi con 📎 e in <em>Documenti</em>.</li>
+      <li>Se il mese è già nel registro (stessa descrizione o stesso importo), l'entrata non viene aggiunta di nuovo: viene solo allegato il PDF, se manca. Prima di importare vedi l'anteprima e puoi togliere la spunta ai mesi che non vuoi.</li>
+      <li>La categoria proposta è quella usata l'ultima volta (la prima volta, la categoria più usata per le entrate): controllala prima di importare.</li>
+      <li>Il mese viene letto dal file Excel; per i PDF dal nome del file (es. “Report Agosto 2026”).</li>
     </ul>
     <h3>Gestire le categorie</h3>
     <ul>
@@ -1515,6 +1541,120 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   $('#catBody').addEventListener('keydown', e=>{ if(e.target.id==='catNew'){ if(e.key==='Enter'){ e.preventDefault(); const i = renderCatsDlg.cats.indexOf(catEdit); doRename(catEdit); } else if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); catEdit = null; renderCatsDlg(); } } });
   $('#catClose').onclick = () => $('#catDlg').close();
 
+  // ---------- importazione dei report mensili del gestore degli affitti brevi (Excel + PDF)
+  const CC_MESI = ['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
+  const ccMeseNum = t => { const m = String(t||'').toLowerCase().match(/(gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre)[^0-9]{0,6}(\d{4})/); return m ? `${m[2]}-${pad(CC_MESI.indexOf(m[1])+1)}` : ''; };
+  const ccNum = v => { if(typeof v === 'number') return v; const t = String(v ?? '').replace(/[€\s]/g,'').replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.'); const n = parseFloat(t); return isNaN(n) ? null : n; };
+  function ccDate(v){
+    if(v instanceof Date && !isNaN(v)) return `${v.getFullYear()}-${pad(v.getMonth()+1)}-${pad(v.getDate())}`;
+    if(typeof v === 'number' && v > 20000 && v < 80000){ const d = new Date(Date.UTC(1899,11,30) + v*864e5); return d.toISOString().slice(0,10); }
+    const m = String(v ?? '').match(/(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})/); if(!m) return '';
+    const y = m[3].length === 2 ? '20' + m[3] : m[3]; return `${y}-${pad(+m[2])}-${pad(+m[1])}`;
+  }
+  const ccDM = iso => iso ? iso.slice(8,10) + '/' + iso.slice(5,7) : '?';
+  const eur0 = n => (Math.round(n*100)/100).toLocaleString('it-IT',{minimumFractionDigits:2, maximumFractionDigits:2}) + ' €';
+  function ccParseXlsx(buf, fname){
+    const wb = XLSX.read(buf, {type:'array', cellDates:true});
+    let ym = ccMeseNum(fname), stays = [], tot = null;
+    wb.SheetNames.forEach(sn => {
+      const A = XLSX.utils.sheet_to_json(wb.Sheets[sn], {header:1, raw:true, defval:null});
+      A.slice(0,4).forEach(r => (r||[]).forEach(c => { if(!ym && typeof c === 'string') ym = ccMeseNum(c); }));
+      const hi = A.findIndex(r => (r||[]).some(c => /check.?in/i.test(String(c||''))));
+      if(hi < 0) return;
+      const H = A[hi].map(c => String(c||'').trim());
+      const col = re => H.findIndex(h => re.test(h));
+      const C = {rif:col(/^rif/i), cin:col(/check.?in/i), cout:col(/check.?out/i), loc:col(/^locazione$/i), pul:col(/pulizie/i), prov:col(/provvigione/i), lorde:col(/spettanze lorde/i), ced:col(/cedolare|trattenuta/i), nette:col(/spettanze nette/i)};
+      if(C.nette < 0) return;
+      for(let i = hi+1; i < A.length; i++){
+        const r = A[i] || [];
+        if(/^total/i.test(String(r[0]||'').trim())){ const t = ccNum(r[C.nette]); if(t != null) tot = (tot||0) + t; break; }
+        const net = ccNum(r[C.nette]); if(net == null) continue;
+        const g = k => C[k] >= 0 ? ccNum(r[C[k]]) || 0 : 0;
+        stays.push({rif: C.rif>=0 ? String(r[C.rif]||'') : '', cin: ccDate(r[C.cin]), cout: ccDate(r[C.cout]), loc:g('loc'), pul:g('pul'), prov:g('prov'), lorde:g('lorde'), ced:g('ced'), net});
+      }
+    });
+    if(!ym || !stays.length) throw new Error('non sembra un report mensile del gestore (mancano il mese o le prenotazioni)');
+    stays.sort((a,b) => (a.cin||'').localeCompare(b.cin||''));
+    const sum = k => stays.reduce((a,x) => a + x[k], 0);
+    const net = Math.round((tot != null ? tot : sum('net')) * 100) / 100;
+    return {ym, stays, net, loc:sum('loc'), pul:sum('pul'), prov:sum('prov'), lorde:sum('lorde'), ced:sum('ced')};
+  }
+  function ccFindExisting(ym, net){
+    const [y, m] = ym.split('-'), nome = CC_MESI[+m-1], cat = ($('#ccCat').value || '').trim().toLowerCase();
+    return rows.find(r => r.tipo === 'entrata' && (r.reportMese === ym ||
+      ((r.categoria||'').trim().toLowerCase() === cat && (((r.descrizione||'').toLowerCase().includes(nome) && (r.descrizione||'').includes(y)) || (net != null && Math.abs((+r.importo||0) - net) < 0.01 && (r.data||'') >= ym)))));
+  }
+  let ccItems = [];
+  function ccAccredito(ym){ const [y,m] = ym.split('-').map(Number), ny = m === 12 ? y+1 : y, nm = m === 12 ? 1 : m+1; const last = new Date(ny, nm, 0).getDate(); const d = Math.min(Math.max(1, +$('#ccDay').value || 27), last); return `${ny}-${pad(nm)}-${pad(d)}`; }
+  function openCC(){
+    ccItems = []; $('#ccFiles').value = ''; $('#ccMsg').textContent = ''; $('#ccInfo').textContent = '';
+    const cats = allCatsAll(); let last = ''; try{ last = localStorage.getItem(KEY + '-cc-cat') || ''; }catch(e){}
+    const fromImp = rows.filter(r => r.reportMese).map(r => r.categoria);
+    const freq = new Map(); (fromImp.length ? fromImp : rows.filter(r => r.tipo === 'entrata').map(r => r.categoria)).forEach(c => { if(c) freq.set(c, (freq.get(c)||0) + 1); });
+    const most = [...freq].sort((a,b) => b[1]-a[1])[0];
+    $('#ccCat').value = last || (most ? most[0] : '');
+    $('#ccCatList').innerHTML = cats.map(c => `<option value="${esc(c)}">`).join('');
+    renderCC(); $('#ccImpDlg').showModal();
+  }
+  function renderCC(){
+    const t0 = new Date(), today = `${t0.getFullYear()}-${pad(t0.getMonth()+1)}-${pad(t0.getDate())}`;
+    ccItems.forEach(x => { if(x.rep){ x.data = ccAccredito(x.ym); x.stato = x.data <= today ? 'incassato' : 'previsto'; } });
+    $('#ccPrev').innerHTML = ccItems.length ? ccItems.map((x,i) => {
+      const [y,m] = x.ym ? x.ym.split('-') : ['',''], mese = x.ym ? `${CC_MESI[+m-1]} ${y}` : '—';
+      const esito = x.err ? `<span class="msg">${esc(x.err)}</span>`
+        : x.dup ? `Già presente nel registro (${fmtD(x.dup.data)}, ${eur0(+x.dup.importo||0)})${x.pdf && !(x.dup.allegati||[]).some(d=>d.name===x.pdf.name) ? ': allego il PDF' : ''}`
+        : x.rep ? `Nuova entrata${x.pdf ? ' + PDF allegato' : ''}` : 'Solo PDF: manca il file Excel di questo mese';
+      const can = !x.err && (x.rep || (x.dup && x.pdf));
+      return `<tr><td><input type="checkbox" data-cc="${i}" ${x.on ? 'checked' : ''} ${can ? '' : 'disabled'} aria-label="Importa ${esc(mese)}"></td>
+        <td><strong>${esc(mese)}</strong>${x.files.length ? `<div class="desc">${x.files.map(esc).join(' · ')}</div>` : ''}</td>
+        <td>${x.rep ? x.rep.stays.map(s => `${ccDM(s.cin)}–${ccDM(s.cout)}`).join(', ') : '—'}</td>
+        <td class="num">${x.rep ? eur0(x.rep.net) : '—'}</td>
+        <td>${x.rep && !x.dup ? `${fmtD(x.data)}<div class="desc">${x.stato}</div>` : '—'}</td>
+        <td>${esito}</td></tr>`;
+    }).join('') : '<tr><td colspan="6" class="empty">Nessun file scelto.</td></tr>';
+    const n = ccItems.filter(x => x.on).length;
+    $('#ccGo').disabled = !n; $('#ccGo').textContent = n ? `Importa (${n})` : 'Importa';
+    $('#ccInfo').textContent = ccItems.length ? 'Le entrate già presenti non vengono aggiunte una seconda volta.' : '';
+  }
+  $('#ccFiles').addEventListener('change', async e => {
+    const files = [...e.target.files]; $('#ccMsg').textContent = '';
+    const by = new Map(), get = ym => { if(!by.has(ym)) by.set(ym, {ym, files:[], rep:null, pdf:null, err:''}); return by.get(ym); };
+    for(const f of files){
+      const isPdf = /\.pdf$/i.test(f.name) || f.type === 'application/pdf';
+      if(isPdf){ const ym = ccMeseNum(f.name); if(!ym){ $('#ccMsg').textContent = `Non capisco il mese dal nome del file “${f.name}”.`; continue; } const x = get(ym); x.pdf = f; x.files.push(f.name); continue; }
+      try{ const rep = ccParseXlsx(new Uint8Array(await f.arrayBuffer()), f.name); const x = get(rep.ym); x.rep = rep; x.files.push(f.name); }
+      catch(err){ const x = get(ccMeseNum(f.name) || ('?' + f.name)); x.files.push(f.name); x.err = 'File non letto: ' + ((err && err.message) || err); x.ym = /^\d{4}-\d{2}$/.test(x.ym) ? x.ym : ''; }
+    }
+    ccItems = [...by.values()].sort((a,b) => (a.ym||'').localeCompare(b.ym||''));
+    ccItems.forEach(x => { x.dup = x.ym ? ccFindExisting(x.ym, x.rep ? x.rep.net : null) : null; x.on = !x.err && (x.dup ? !!(x.pdf && !(x.dup.allegati||[]).some(d=>d.name===x.pdf.name)) : !!x.rep); });
+    renderCC();
+  });
+  $('#ccDay').addEventListener('input', renderCC);
+  $('#ccPrev').addEventListener('change', e => { const c = e.target.closest('input[data-cc]'); if(c){ ccItems[+c.dataset.cc].on = c.checked; renderCC(); } });
+  $('#ccCancel').onclick = () => $('#ccImpDlg').close();
+  $('#ccGo').onclick = async () => {
+    const cat = $('#ccCat').value.trim(); if(!cat){ $('#ccMsg').textContent = 'Scrivi la categoria delle entrate.'; return; }
+    try{ localStorage.setItem(KEY + '-cc-cat', cat); }catch(e){}
+    const todo = ccItems.filter(x => x.on), docs = []; let nNew = 0, nPdf = 0;
+    todo.forEach(x => {
+      let r = x.dup;
+      if(!r && x.rep){
+        const p = x.rep, [y,m] = x.ym.split('-'), nome = CC_MESI[+m-1];
+        const sogg = p.stays.map(s => `${ccDM(s.cin)}–${ccDM(s.cout)}`);
+        const note = `${p.stays.length} ${p.stays.length===1?'soggiorno':'soggiorni'}: ${sogg.length > 1 ? sogg.slice(0,-1).join(', ') + ' e ' + sogg.slice(-1) : sogg[0]}. Lordo locazione ${eur0(p.loc)}, pulizie ${eur0(p.pul)}, provvigione PM ${eur0(p.prov)}, spettanze lorde ${eur0(p.lorde)}, cedolare secca trattenuta ${eur0(p.ced)}.` + (p.stays.some(s=>s.rif) ? ` Prenotazioni: ${p.stays.map(s=>s.rif).filter(Boolean).join(', ')}.` : '');
+        r = {id:uid(), tipo:'entrata', importo:p.net, data:x.data, periodo:yearOf(x.data), categoria:cat, descrizione:`${cat} ${nome} ${y}`, note, stato:x.stato, ordine:rows.length, reportMese:x.ym};
+        rows.push(r); nNew++;
+      }
+      if(r && x.pdf && !(r.allegati||[]).some(d => d.name === x.pdf.name)){
+        const d = {id:docUid(), name:x.pdf.name, type:x.pdf.type || 'application/pdf', size:x.pdf.size || 0, added:new Date().toISOString()};
+        docs.push({...d, movId:r.id, blob:x.pdf}); r.allegati = (r.allegati||[]).concat(d); nPdf++;
+      }
+    });
+    if(docs.length){ try{ await docPutMany(docs); askPersist(); }catch(err){ $('#ccMsg').textContent = 'I PDF non sono stati salvati (' + ((err && err.message) || err) + '). Riprova.'; const ids = new Set(docs.map(d=>d.id)); rows.forEach(r => { if(r.allegati) r.allegati = r.allegati.filter(d=>!ids.has(d.id)); }); nPdf = 0; } }
+    save(); renderAll(); $('#ccImpDlg').close();
+    showOk(`Report importati: ${nNew} ${nNew===1?'nuova entrata':'nuove entrate'}${nPdf ? `, ${nPdf} PDF allegat${nPdf===1?'o':'i'}` : ''}.`);
+  };
+
   // ---------- edit form
   function openForm(r){
     editing = r ? r.id : null; delArmed=false;
@@ -1586,7 +1726,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   menu.addEventListener('click', e => {
     const b = e.target.closest('button[data-act]'); if(!b) return;
     menu.hidden = true;
-    ({import:openImport, export:exportXlsx, backup:doBackup, auto:openAuto, restore:openRestore, backups:openBackups, forecast:()=>showForecast(true), scad:()=>showSc(true), carta:openCarta, cats:openCats, docs:()=>openDocs(), guide:()=>$('#guideDlg').showModal(), wipe:openWipe})[b.dataset.act]();
+    ({import:openImport, affitti:openCC, export:exportXlsx, backup:doBackup, auto:openAuto, restore:openRestore, backups:openBackups, forecast:()=>showForecast(true), scad:()=>showSc(true), carta:openCarta, cats:openCats, docs:()=>openDocs(), guide:()=>$('#guideDlg').showModal(), wipe:openWipe})[b.dataset.act]();
   });
   $('#guideClose').onclick = ()=>$('#guideDlg').close();
 
