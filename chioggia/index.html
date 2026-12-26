@@ -485,7 +485,7 @@ legend{float:left;width:100%;padding:0 0 4px;font-size:14px}
         <button class="btn" id="menuBtn" type="button" aria-haspopup="true" aria-expanded="false">☰ Menu</button>
         <div class="menu" id="menu" hidden>
           <button type="button" data-act="import">Importa da Excel…</button>
-          <button type="button" data-act="affitti">Importa report affitti brevi…</button>
+          <button type="button" data-act="affitti">Importa report Casa-Check…</button>
           <button type="button" data-act="export">Esporta in Excel</button>
           <button type="button" data-act="scad">Scadenzario delle uscite</button>
           <button type="button" data-act="forecast">Previsione spese mese per mese</button>
@@ -709,11 +709,11 @@ legend{float:left;width:100%;padding:0 0 4px;font-size:14px}
 
 <dialog id="ccImpDlg" class="wide">
   <div class="dbody">
-    <h2>Importa report degli affitti brevi</h2>
-    <p class="help">Scegli i report mensili del gestore degli affitti brevi: il file <strong>Excel</strong> (.xlsx) di ogni mese e, se vuoi, anche il <strong>PDF</strong> dello stesso mese, che viene allegato al movimento come documento. Puoi selezionarli tutti insieme. I file vengono letti solo su questo dispositivo.</p>
+    <h2>Importa report Casa-Check</h2>
+    <p class="help">Scegli i report mensili di Casa-Check: il file <strong>Excel</strong> (.xlsx) di ogni mese e, se vuoi, anche il <strong>PDF</strong> dello stesso mese, che viene allegato al movimento come documento. Puoi selezionarli tutti insieme. I file vengono letti solo su questo dispositivo.</p>
     <label>File dei report<input id="ccFiles" type="file" multiple accept=".xlsx,.xls,.pdf"></label>
     <div class="grid2">
-      <label>Categoria<input id="ccCat" list="ccCatList" placeholder="Categoria delle entrate"><datalist id="ccCatList"></datalist></label>
+      <label>Categoria<input id="ccCat" list="ccCatList" placeholder="Casa-Check"><datalist id="ccCatList"></datalist></label>
       <label>Giorno dell'accredito, nel mese successivo<input id="ccDay" type="number" min="1" max="31" value="27"></label>
     </div>
     <div class="prevbox" style="max-height:46vh"><table class="doctab"><thead><tr><th></th><th>Mese</th><th>Soggiorni</th><th class="num">Netto</th><th>Accredito</th><th>Esito</th></tr></thead><tbody id="ccPrev"><tr><td colspan="6" class="empty">Nessun file scelto.</td></tr></tbody></table></div>
@@ -999,14 +999,14 @@ legend{float:left;width:100%;padding:0 0 4px;font-size:14px}
       <li>Per portare qui i dati della versione che usavi sul Mac (il file .html): da quella fai Menu → <em>Salva backup</em>, poi qui Menu → <em>Ripristina da backup</em> e scegli il file. Va fatto una volta sola.</li>
       <li>Se cancelli i dati di navigazione del browser, i dati del programma si cancellano. Fai backup spesso e tienili, per esempio, su Google Drive.</li>
     </ul>
-    <h3>Importare i report degli affitti brevi</h3>
+    <h3>Importare i report di Casa-Check</h3>
     <ul>
-      <li>Altro → <em>Importa report affitti brevi…</em>, poi scegli i report mensili che ti manda il gestore: il file <strong>Excel</strong> (.xlsx) di ogni mese e, se vuoi, il <strong>PDF</strong> dello stesso mese. Puoi selezionare insieme i file di più mesi.</li>
-      <li>Per ogni mese viene creata un'entrata con l'importo netto del report (le <em>spettanze nette</em>, cioè quanto ricevi dopo pulizie, provvigione e cedolare secca). La descrizione è la categoria seguita da mese e anno (per esempio “<em>categoria</em> settembre 2026”); nella nota trovi soggiorni, locazione lorda, pulizie, provvigione, cedolare secca e codici delle prenotazioni.</li>
+      <li>Altro → <em>Importa report Casa-Check…</em>, poi scegli i report mensili di Casa-Check: il file <strong>Excel</strong> (.xlsx) di ogni mese e, se vuoi, il <strong>PDF</strong> dello stesso mese. Puoi selezionare insieme i file di più mesi.</li>
+      <li>Per ogni mese viene creata un'entrata con l'importo netto del report (le <em>spettanze nette</em>, cioè quanto ricevi dopo pulizie, provvigione e cedolare secca). La categoria è <em>Casa-Check</em> e la descrizione “Casa-Check <em>mese anno</em>” (per esempio “Casa-Check settembre 2026”); nella nota trovi soggiorni, locazione lorda, pulizie, provvigione, cedolare secca e codici delle prenotazioni.</li>
       <li>La data è quella dell'accredito: di solito il 27 del mese successivo (puoi cambiare il giorno). Se la data è già passata l'entrata è <em>incassata</em>, altrimenti <em>prevista</em>.</li>
       <li>Il PDF viene allegato al movimento: lo ritrovi con 📎 e in <em>Documenti</em>.</li>
       <li>Se il mese è già nel registro (stessa descrizione o stesso importo), l'entrata non viene aggiunta di nuovo: viene solo allegato il PDF, se manca. Prima di importare vedi l'anteprima e puoi togliere la spunta ai mesi che non vuoi.</li>
-      <li>La categoria proposta è quella usata l'ultima volta (la prima volta, la categoria più usata per le entrate): controllala prima di importare.</li>
+      <li>Le varianti scritte in modo diverso (“Casa-check”, “casa check”…) vengono unite da sole in <em>Casa-Check</em>, nelle categorie e nelle descrizioni.</li>
       <li>Il mese viene letto dal file Excel; per i PDF dal nome del file (es. “Report Agosto 2026”).</li>
     </ul>
     <h3>Gestire le categorie</h3>
@@ -1573,7 +1573,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         stays.push({rif: C.rif>=0 ? String(r[C.rif]||'') : '', cin: ccDate(r[C.cin]), cout: ccDate(r[C.cout]), loc:g('loc'), pul:g('pul'), prov:g('prov'), lorde:g('lorde'), ced:g('ced'), net});
       }
     });
-    if(!ym || !stays.length) throw new Error('non sembra un report mensile del gestore (mancano il mese o le prenotazioni)');
+    if(!ym || !stays.length) throw new Error('non sembra un report di Casa-Check (mancano il mese o le prenotazioni)');
     stays.sort((a,b) => (a.cin||'').localeCompare(b.cin||''));
     const sum = k => stays.reduce((a,x) => a + x[k], 0);
     const net = Math.round((tot != null ? tot : sum('net')) * 100) / 100;
@@ -1592,7 +1592,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     const fromImp = rows.filter(r => r.reportMese).map(r => r.categoria);
     const freq = new Map(); (fromImp.length ? fromImp : rows.filter(r => r.tipo === 'entrata').map(r => r.categoria)).forEach(c => { if(c) freq.set(c, (freq.get(c)||0) + 1); });
     const most = [...freq].sort((a,b) => b[1]-a[1])[0];
-    $('#ccCat').value = last || (most ? most[0] : '');
+    $('#ccCat').value = last || 'Casa-Check';
     $('#ccCatList').innerHTML = cats.map(c => `<option value="${esc(c)}">`).join('');
     renderCC(); $('#ccImpDlg').showModal();
   }
@@ -3295,6 +3295,22 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   $('#tbody').addEventListener('keydown',e=>{ if(e.key==='Enter'){ const tr=e.target.closest('tr[data-id]'); if(tr) openForm(rows.find(r=>r.id===tr.dataset.id)); }});
 
   load();
+  // un solo nome per il gestore: "Casa-check", "casa check"… diventano "Casa-Check" (categorie e descrizioni)
+  (function unisciCasaCheck(){
+    const T = 'Casa-Check', isCC = c => /^\s*casa[\s\-_]*check\s*$/i.test(c || ''), re = /casa[\s\-_]*check/gi;
+    let n = 0;
+    const fixList = a => { const b = [...new Set(a.map(c => isCC(c) ? T : c))]; if(b.length !== a.length || b.some((c,i) => c !== a[i])){ n++; return b; } return a; };
+    rows.forEach(r => {
+      if(isCC(r.categoria) && r.categoria !== T){ r.categoria = T; n++; }
+      if(r.descrizione && re.test(r.descrizione)){ re.lastIndex = 0; const d = r.descrizione.replace(re, T); if(d !== r.descrizione){ r.descrizione = d; n++; } }
+      re.lastIndex = 0;
+    });
+    let nr = 0; ric.forEach(r => { if(isCC(r.categoria) && r.categoria !== T){ r.categoria = T; nr++; } });
+    const cc0 = catCarta, es0 = pv.escluse, hi0 = catHidden;
+    catCarta = fixList(catCarta); pv.escluse = fixList(pv.escluse); { const h = catHidden.filter(c => !isCC(c) || c === T); if(h.length !== catHidden.length){ catHidden = h; n++; } }   // una variante nascosta non nasconde Casa-Check
+    try{ const k = KEY + '-cc-cat', v = localStorage.getItem(k); if(v && isCC(v) && v !== T) localStorage.setItem(k, T); }catch(e){}
+    if(n || nr){ save(); if(nr) saveRic(); if(catCarta !== cc0) saveCatCarta(); if(pv.escluse !== es0) savePv(); if(catHidden !== hi0) saveHidden(); }
+  })();
   if(!storageOk) showBanner('Il browser non permette di salvare i dati in modo permanente. Usa Altro → Salva backup prima di chiudere.');
   renderAll();
   // ricollega i documenti ai movimenti modificati con una versione che non li gestiva (quando togli un documento viene eliminato davvero, quindi qui restano solo quelli scollegati per errore)
